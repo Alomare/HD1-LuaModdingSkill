@@ -1,0 +1,137 @@
+# Posts a published release of an Obsidian mod to a Discord channel through a webhook: one embed with
+# the mod name and version, a link to the release, the release notes as a list, and the square picture
+# of the mod (the "image" of obsidian.json, else icon.jpg or icon.png) as a thumbnail on the side.
+#
+# A release made by mod-release.yml does not start other workflows (GitHub does not run them for a
+# release made with the workflow token), so call this as a second job of release.yml:
+#
+#   jobs:
+#     release:
+#       uses: Alomare/HD1-LuaModdingSkill/.github/workflows/mod-release.yml@main
+#     discord:
+#       needs: release
+#       uses: Alomare/HD1-LuaModdingSkill/.github/workflows/mod-discord.yml@main
+#       with:
+#         tag: ${{ github.ref_name }}
+#       secrets:
+#         webhook: ${{ secrets.DISCORD_WEBHOOK }}
+#
+# The secret holds the webhook URL of the channel. Without it the run says so and posts nothing.
+# Prereleases and drafts are never posted. The same call from a workflow_dispatch workflow posts a
+# release that is already out.
+name: Mod Discord post
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: The release tag to post (for example v1.2.0)
+        type: string
+        required: true
+      username:
+        description: The name the post shows (default the webhook name)
+        type: string
+        default: ""
+      avatar:
+        description: URL of the picture the post shows beside the name (default the webhook picture)
+        type: string
+        default: ""
+      footer:
+        description: Small text under the post
+        type: string
+        default: ""
+      color:
+        description: Colour of the bar on the left of the post, as hex
+        type: string
+        default: "F0B429"
+    secrets:
+      webhook:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  discord:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+      POST_NAME: ${{ inputs.username }}
+      AVATAR: ${{ inputs.avatar }}
+      FOOTER: ${{ inputs.footer }}
+      COLOR: ${{ inputs.color }}
+      WEBHOOK: ${{ secrets.webhook }}
+    steps:
+      - name: The webhook is set
+        id: hook
+        run: |
+          if [ -z "$WEBHOOK" ]; then
+            echo "::warning::No webhook secret was passed: nothing posted."
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: ${{ !steps.hook.outputs.skip }}
+        with:
+          ref: ${{ inputs.tag }}
+
+      - name: Post the release
+        if: ${{ !steps.hook.outputs.skip }}
+        run: |
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json name,tagName,url,body,publishedAt,isDraft,isPrerelease > release.json
+          python3 - release.json <<'PY'
+          import json, os, re, sys, urllib.error, urllib.request
+
+          rel = json.load(open(sys.argv[1], encoding="utf-8"))
+          if rel["isDraft"] or rel["isPrerelease"]:
+              print(f"{rel['tagName']} is a draft or a prerelease: not posted.")
+              sys.exit(0)
+
+          manifest = json.load(open("obsidian.json", encoding="utf-8"))
+          image = manifest.get("image") or next((p for p in ("icon.jpg", "icon.png") if os.path.exists(p)), None)
+          sha = os.popen("git rev-parse HEAD").read().strip()
+          repo = os.environ["GITHUB_REPOSITORY"]
+
+          link = f"[Release page]({rel['url']})"
+          lines = [s.strip() for s in rel["body"].replace("\r", "").split("\n") if s.strip()]
+          desc = ""
+          for s in lines:
+              if len(desc) + len(s) + len(link) + 8 > 4096:  # the Discord cap on an embed description
+                  desc += "...\n"
+                  break
+              desc += s + "\n"
+          desc = (desc + "\n" if desc else "") + link
+
+          embed = {
+              "title": rel.get("name") or rel["tagName"],
+              "url": rel["url"],
+              "description": desc,
+              "color": int(os.environ.get("COLOR") or "F0B429", 16),
+          }
+          if image:
+              embed["thumbnail"] = {"url": f"https://raw.githubusercontent.com/{repo}/{sha}/{image}"}
+          if os.environ.get("FOOTER"):
+              embed["footer"] = {"text": os.environ["FOOTER"]}
+          if rel.get("publishedAt"):
+              embed["timestamp"] = rel["publishedAt"]
+
+          data = {"embeds": [embed], "allowed_mentions": {"parse": []}}
+          if os.environ.get("POST_NAME"):
+              data["username"] = os.environ["POST_NAME"]
+          if os.environ.get("AVATAR"):
+              data["avatar_url"] = os.environ["AVATAR"]
+
+          hook = os.environ["WEBHOOK"].strip()
+          req = urllib.request.Request(
+              hook + ("&" if "?" in hook else "?") + "wait=true",
+              data=json.dumps(data).encode("utf-8"),
+              headers={"Content-Type": "application/json", "User-Agent": f"DiscordBot (https://github.com/{repo}, 1.0)"},
+              method="POST",
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  print(f"Posted: HTTP {r.status}")
+          except urllib.error.HTTPError as e:
+              sys.exit(f"Discord refused the post: HTTP {e.code} {e.read().decode('utf-8', 'replace')}")
+          PY

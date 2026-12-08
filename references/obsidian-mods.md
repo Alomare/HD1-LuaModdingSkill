@@ -526,6 +526,10 @@ A second workflow can upload the same zip to Nexus Mods after the GitHub release
 - A page that carries more than one mod, such as the Enhanced Visuals page that also holds Upscaled Textures, should keep `update_mod_version: false`: the version of the page then stays as set by hand.
 - Skip prereleases, and allow a run by hand for a tag that's already out.
 
+### Discord
+
+`.github/workflows/mod-discord.yml` in this repository posts a release to a Discord channel through a webhook: one embed with the release title, the changelog section as a list, a link to the release, and the square picture of the mod (`"image"` in `obsidian.json`, else `icon.jpg` or `icon.png`) as a thumbnail. Add it as a second job of `release.yml`, with `needs: release` and the webhook URL in a repository secret (the header of the workflow shows the call). GitHub does not start other workflows for a release made with the workflow token, so a separate workflow `on: release` never sees releases from `mod-release.yml`. Drafts and prereleases are not posted; without the secret the job only warns. The Obsidian Kit repositories (github.com/Alomare/ObsidianTrainer) call it from `release.yml`, and from `discord.yml` by hand for a release already out.
+
 ### Before releasing
 
 1. Import the zip itself (not the folder) to test what players get.
