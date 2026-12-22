@@ -1,6 +1,6 @@
 # Weapons, enemies and the camera
 
-Gameplay rules that camera mods and balance mods run into. The facts come from the game scripts (Steam build 6001293). The examples come from Integrated Third Person (github.com/Alomare/HD1-IntegratedThirdPerson), a third person camera built from hooks alone, with no game script replaced. Approaches marked **(unproven in game)** come from that mod and haven't run in the game yet.
+Gameplay rules that camera mods and balance mods run into. The facts come from the game scripts (Steam build 6001293). The examples come from Eyes of Liberty (github.com/Alomare/HD1-EyesOfLiberty), a third person camera built from hooks alone, with no game script replaced. Approaches marked **(unproven in game)** come from that mod and haven't run in the game yet.
 
 ## Contents
 
@@ -20,7 +20,7 @@ Gameplay rules that camera mods and balance mods run into. The facts come from t
 - The squad leash and `mover_state.is_inside_screen` (`mover_component`). The timer that kills a downed player off screen reads that flag (`character_component`), and so does getting up after being downed.
 - The respawn wait (`state_game`), several enemy states, and the HUD markers (`Hud.draw_plugins` in `hud.lua`).
 
-A mod that moves the drawn camera moves all of these with it, unless the frustum keeps answering for the top-down view. Integrated Third Person lets `CameraManager.update` run every frame, so `CameraManager.position`, `.rotation` and `.fov` keep the top-down pose, and sets the shoulder view on the drawn camera after that update. The frustum calls, `ViewportProxy.world_to_viewport` and `ViewportProxy.screen_to_world` then answer for the top-down pose, worked out in Lua from those three fields. Only `Hud.draw_plugins` gets the drawn view, so markers follow what the player sees **(unproven in game)**.
+A mod that moves the drawn camera moves all of these with it, unless the frustum keeps answering for the top-down view. Eyes of Liberty lets `CameraManager.update` run every frame, so `CameraManager.position`, `.rotation` and `.fov` keep the top-down pose, and sets the shoulder view on the drawn camera after that update. The frustum calls, `ViewportProxy.world_to_viewport` and `ViewportProxy.screen_to_world` then answer for the top-down pose, worked out in Lua from those three fields. Only `Hud.draw_plugins` gets the drawn view, so markers follow what the player sees **(unproven in game)**.
 
 Code that reads `CameraManager.position` keeps working the same way: `get_position` (respawn, spawn info) and `get_ground_position` (NPCs, the UAV drone).
 
@@ -41,7 +41,7 @@ Code that reads `CameraManager.position` keeps working the same way: `get_positi
 - **Firearms cast a fixed 100 m ray for every shot.** `state.range` only sets a dip: `WeaponUtility.get_random_spread` takes muzzle height / (range x `range_multiplier`) off the z of the shot direction, so a shot from the muzzle meets the ground at the range. The dip doesn't show from above. From behind the shoulder, shots at a target past the range fall short.
 - Firearms take the commands `set_range_multiplier` and `reset_range_multiplier` (`FirearmComponent.command_master`).
 - Beams cast a ray exactly `state.range` long. Launchers copy `range` and `z_direction` from the settings at setup and dip like firearms. A laser sight draws to `state.range`, lowered by 1.5 / range. Flame and arc weapons have separate reach settings.
-- Weapon direction: the weapon updates ask `Quaternion.forward(Unit.world_rotation(wielder, attach_node))`. Integrated Third Person swaps `Quaternion.forward` with `rawset` while the weapon update of the local player runs, and answers the crosshair direction for that one rotation, matched by value **(unproven in game)**.
+- Weapon direction: the weapon updates ask `Quaternion.forward(Unit.world_rotation(wielder, attach_node))`. Eyes of Liberty swaps `Quaternion.forward` with `rawset` while the weapon update of the local player runs, and answers the crosshair direction for that one rotation, matched by value **(unproven in game)**.
 - Throws: the grenade and stratagem throw states measure the charge from `CameraManager:screen_to_world` at the cursor (distance squared x 0.015, full at about 8 m). Answer the aim point there and throws land at the crosshair **(unproven in game)**.
 
 ## 4. Enemy detection and patrols
@@ -49,7 +49,7 @@ Code that reads `CameraManager.position` keeps working the same way: `get_positi
 - `EnemyComponent.update_target` keeps the players inside `enemy_info.aggro_range` in the aggro table: 80 m for most enemies, 90 m for a few. An enemy that isn't on patrol chases the strongest target there.
 - A patrol looks only within `enemy_info.patrol_range`: 10 to 16 m, mostly 12 or 13, and half of that while the target dodges. `EnemyUtility.check_alert` raises the alarm, which calls reinforcements, when the closest player is inside that range, in sight, and the patrol is inside the camera frustum. Otherwise it casts the sight ray `state.can_see_closest_target_raycast` as long as `patrol_range` and sets `state.waiting_for_see_closest_target_raycast` until the answer comes.
 - `EnemyUtility.wander` walks a patrol toward `state.closest_target_unit` while `state.can_see_closest_target` is set.
-- A longer sight ray cast before `wander` therefore makes a patrol walk toward a player farther away, while the alarm still needs the player inside `patrol_range`. Integrated Third Person casts the same ray out to 80 m, at most every 0.25 s per patrol **(unproven in game)**.
+- A longer sight ray cast before `wander` therefore makes a patrol walk toward a player farther away, while the alarm still needs the player inside `patrol_range`. Eyes of Liberty casts the same ray out to 80 m, at most every 0.25 s per patrol **(unproven in game)**.
 
 ## 5. A change for one call only
 

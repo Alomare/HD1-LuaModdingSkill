@@ -83,7 +83,7 @@ The aim cursor, from the game scripts (`cursor_manager.lua`, `input_component.lu
 
 A mod can export drawing calls from `main.lua` for other mods, which reach them with `obsidian.import(id)`. Better HUD exports `grenade_meter(unit, fraction)`, `flash_health(unit, seconds)`, `status_buildup(unit, kind, fraction, drain, icon)` and `status_effect(unit, kind, seconds, icon)`; an icon is `{ art = material, uv = { u0, v0, u1, v1 } }` for an image from the mod or `{ icon = name }` for a game image. Helldivers Arcade uses them to show upgrade build-ups over enemy bars. Drop entries for units that are gone, and document the calls in the README.
 
-Integrated Third Person exports `active()`, `crosshair()` (where shots go, `{ x, y, aiming, vehicle }` in canvas pixels, or `nil` in the top-down view) and `claim_crosshair(mod_id)`, after which it stops drawing the built-in crosshair. Custom Crosshair claims it and draws in place of it. Better HUD asks `active()` and stops pinning bars to the screen edge while the view is behind the shoulder. A mod that only reads another mod this way doesn't need to list it in `requires`: import on first use, keep the answer, and treat `nil` as "not installed".
+Eyes of Liberty exports `active()`, `crosshair()` (where shots go, `{ x, y, aiming, vehicle }` in canvas pixels, or `nil` in the top-down view) and `claim_crosshair(mod_id)`, after which it stops drawing the built-in crosshair. Custom Crosshair claims it and draws in place of it. Better HUD asks `active()` and stops pinning bars to the screen edge while the view is behind the shoulder. A mod that only reads another mod this way doesn't need to list it in `requires`: import on first use, keep the answer, and treat `nil` as "not installed".
 
 ## 8. Traps
 
