@@ -52,6 +52,15 @@ The default helmet has 604 triangles and a helper mesh of 12. The default cape h
 5. Add what the packer leaves out: the `bones` copy, the material, the textures, and the boot bundle for every resource.
 6. Script all of it. A build script that reads the installed game and writes `res/` and the resource list of `obsidian.json` makes a change of shape a one-minute step, and keeps game files out of the repository sources.
 
+What worked for a full armor from scratch:
+
+- **Second body**: bend the male mesh to the female measures (scale around the axis of torso, legs and arms, blended by bone weight). Both bodies then share triangles, UVs, weights and one texture.
+- **Mirrored halves share their place in the texture.** It nearly halves the space needed. Bake ambient light without the parts worn on one side, or the shadow of a holster shows on both legs.
+- **Unwrapping a creased low-poly mesh** in Blender (`smart_project`) can run for minutes without an end. Grouping connected triangles by normal and packing the groups on a coarse grid takes seconds.
+- **The neck**: weight the lower half to the body and give the helmet the upper half, from `neck` to `head`. A neck that belongs only to the body leaves a hole when the head tilts.
+- **Pouches, radios and holsters** get one averaged set of weights each, so they don't bend. Zero the weights of the other leg on each thigh.
+- **Pose the finished GLB in Blender** (thigh 75 degrees, knee 95, elbow 75, shoulder up) before a run of the game. Wrong weights show at once.
+
 Prove the path first with a change nobody can miss, such as wider shoulders on the default body. Then add one thing at a time: the unit with the material of the game, the new material, the new textures. When the game closes, the last step is the cause.
 
 ### When the game closes or freezes
