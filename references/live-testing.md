@@ -14,6 +14,8 @@ Offline tests settle logic. Hooks, frame order, drawing and engine behaviour nee
 
 - Before a run: record hashes of the save files (local and Steam Cloud), then purge the mods the player has deployed.
 - Deploy a throwaway library: the mod under test, Obsidian API, Obsidian Patches (skip intro and login make runs shorter) and the test mod.
+- Mod save data and purchases from a run land in the `.obsidian` file beside the save of the player. Copy it before the run and put it back after.
+- A stopped run leaves the lock, the test mods and the game behind. Give the harness a separate cleanup command, and check with a status call that the library of the player is deployed again.
 - After a run: purge the throwaway library, redeploy the library the player had, and compare the save hashes. Every run should end with the saves identical.
 - **Make the test mod a session mod that skips every save call.** Session scope makes Obsidian hold back Galactic War and leaderboard uploads while it runs, so a test mission sends nothing to the shared war.
 - If a test needs the opposite (uploads to a local stub server), redirect the save too: `SaveManager.setup` can be pointed at a separate save name, which the game then writes instead of the real one.
@@ -35,16 +37,24 @@ The game loads no new code at runtime (`loadstring` of source or bytecode answer
 - For visual changes, pause the mission and compare frames pixel by pixel ("2.7% of the picture changed by more than 8 levels"). Enhanced Visuals settled why an effect didn't show this way.
 - Screenshots: the game has no screenshot call. Copy the window through the OS; exclusive fullscreen can return black, borderless works.
 - Ending `helldivers.exe` between steps is fine; deploy needs the game closed.
+- **Hold keys inside one step.** A driver that brings the game to the front between steps taps Alt, and that ends a sprint or a drag. Press, wait and release in one step, and log values each frame from a probe instead of taking a picture per step.
+- Hover before clicking: a click right after the cursor jumps lands before the hover registers.
+- The game stops updating when the window isn't in front. Wait for a log line, never for a fixed time.
+- Practice missions (`api.mission.practice`) need no war and pay nothing. `api.effects.set("no_spawns", true)` and `("freeze", true)` keep them quiet. Objectives are random: look the wanted one up through `api.game.slaves("objective_carry_object")` and teleport there. Don't spawn objective objects by guessed names; that ended the game.
+- Training missions have `is_training` set. Set it to false to test rewards, and back to true before the end screens, which save XP.
 
 ## 4. Probes
 
 - A probe is a named function shipped inside the test mod and run with a command (`cmd:probe orbs`). It answers one question: spawn candidate units, read a value, call an engine function once.
 - Probe a risky engine call alone before building on it. Several probes stopped the game (an unloaded unit, an objective spawned on the wrong biome, an engine call with wrong arguments); finding that in a probe costs one restart.
+- Compare with the vanilla case in the same run (the same sprint with free hands, the same frame without the mod). A number alone doesn't show whether an oddity comes from the mod or from the test.
+- Functions made through the Memory Bridge aren't real functions of the game VM. Code that checks `type(fn)` or stores listeners needs an offline test instead.
+- `inventory` is a component: read it with `EntityAux.state_master(unit, "inventory")`. `state_master_interface` fails for it.
 - Write down what each probe found, with the date and build, and mark it checked. Facts from reading the scripts alone stay **(inferred)** until a probe or a person confirms them.
 
 ## 5. Checklists for a person
 
-Scripts can't judge feel, sound, timing with a second player, or how a change looks. Hand those to a person with a short list:
+Scripts can't judge feel, sound, timing with a second player, or how a change looks. A test that needs a certain objective, several held keys and a clear path is also faster by hand: a person does in a minute what takes a script several launches. Hand those over with a short list:
 
 - Most likely failures first.
 - One line per check, with what to look for ("a pod with 0.01 still lands").

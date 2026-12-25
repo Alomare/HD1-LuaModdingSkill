@@ -12,6 +12,7 @@ How mods draw in HELLDIVERS (2015): HUD additions, redrawn menus, images a mod s
 6. Text and input
 7. Sharing UI with other mods
 8. Traps
+9. The Arsenal and the Loadout screen
 
 ## 1. Where to draw
 
@@ -91,3 +92,40 @@ Eyes of Liberty exports `active()`, `crosshair()` (where shots go, `{ x, y, aimi
 - A sound world dies with the screen it belongs to. A sound id kept from a screen that closed took the game down.
 - Draw calls run every frame: guard them, or one error freezes the game.
 - Test at more than one UI scale and aspect ratio. Most findings here came from a 21:9 screen at UI scale 0.8; 16:9, gamepads and other languages each need a separate check.
+
+## 9. The Arsenal and the Loadout screen
+
+From the WARBONDS tab, the extra rows of the Profile tab and the loadout tiles of Freedom Reloaded.
+
+**Tabs.** The Arsenal is `MenuScreenArmory`; each tab is a substate in `substates`, with an `id` such as `profile`. obsidian.ui knows the whole screen as `armory`, so draw a tab on `on_enter` and stop on `on_exit`.
+
+- `MenuScreenBase.handle_input` reaches the tab bar and the shoulder buttons only when the substate answers nil. Answer true only while a dialog or a drag has the input.
+- A substate keeps a separate cursor (`MenuScreenBase.handle_input_cursor(self, input, true)`) and clears clicked buttons after reading them (`reset_clickable_buttons`). Without both, hover and clicks never register. `select_mouse` is the release of the left button, `select_mouse_down` the press.
+- Keyboard in menus: W, A, S, D to move, E to select, Q or Esc to go back.
+- Rows of the mod are gone after `on_exit`. Code that runs later and asks for the row under the cursor has to expect nil.
+
+**Rows of the Profile tab.** `self.options` holds rows `{ type, name, options, icon, selected_option, cam_anim }`. A new row can be a real row of the list; swap the `options` table for deeper lists. `on_exit` passes every row through `CustomizationSettings.get_customization_id`, so keep the added rows out of that call. After opening a shorter list, put the cursor index back in range: an index with no row broke the draw every frame until Obsidian switched the mod off.
+
+**The preview.** The Helldiver is `self.character` in `self.preview_window`, in the world of `world_proxy`.
+
+- Worn pieces are separate units on the substate (`helmet_unit`, `cape_unit`, `body_unit`). Hide them together with the character.
+- Weapon units aren't loaded on the ship. Load `resource_packages/mission_common` in the background once and **keep it**: unloading on every exit froze the game for two seconds. `PackageManager.load_package` does nothing for a loaded package, and missions find it loaded.
+- Wait some frames before moving the camera of a new preview. Setting it on the first frame crashed in `d3d11.dll` once.
+- The gui of the state world draws under the menu gui, which is how a 3D model gets behind panels.
+
+**Drawing like the game.**
+
+- Rectangles are placed by the middle, textures by the lower left corner, text by the position. The Profile layout starts at the bottom left of the main panel, y up.
+- The selection frame is `selectionbox_outline_clip_01`, 5 units outside the box, with the blink from `parent.selection_outline_blink`. Use it instead of a drawn outline.
+- Row icons use the font material: the color and alpha of the texture times the tint. They have a faint black edge in the texture, so give new ones the same edge.
+- **Size icons by how large they look**, not by the box. A wide flat icon needs more width than a round one to look equal.
+- A color drawn on a gui comes out darker on the screen (88 shows as 62, 44 as 26). Pick colors from screenshots.
+- Stacked gradient bands that touch or overlap show seams. Give each band one unit and the alpha for that step.
+- Icons keep their shape: weapons 128x56, perks 232x60, the rest square.
+- A material drawn on a gui that doesn't list it can end the game. List it with `hud/hud` and `menu/menu` at boot.
+- The Chinese font holds only the characters the game texts use. Check new words against it.
+- When a menu has no room for one more row, tighten all rows a little and center the block again, instead of making the last one touch the border.
+
+**The Loadout screen.** Tiles are entries of `loadout_menu`, and entries between two of the game (2.5, 3.5) work for tiles in between. Keep the picks of a mod in the save data of the mod, never in the save of the game: where the game has to hold something, write an item every player owns.
+
+**Sounds.** The game can't play a sound its banks don't have. A mod can play PCM through Windows (`winmm` waveOut) and then has to apply the volume sliders: 4 dB a step, silent at 0. Fade the music and ambience of the ship while a soundtrack plays, and bring them back on every way out of the screen.

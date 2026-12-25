@@ -25,7 +25,7 @@ Details are in `obsidian-mods.md`. In short:
 - `session` scope: runs only in a cleared lobby, where every player runs the same session mods (or opted in). In a lobby that isn't cleared, hooks and `on_frame` stop and custom content falls back to the vanilla content it is based on. Design for that: nothing may error, and players without the mod must see a normal game.
 - `every_player: true`: the mod runs only if every player runs it, at the same version and with the same shared option values. Use it when partial support would confuse players.
 - Option values of a session mod are compared between players unless the option is marked client scope.
-- `parts` (Obsidian 2.0.0): a session mod can keep personal pieces, such as a camera, running in a lobby that isn't cleared, while the gameplay pieces switch off (`obsidian-mods.md` section 5).
+- `secondary_scopes` (Obsidian 2.0.0): a session mod can keep personal pieces, such as a camera, running in a lobby that isn't cleared, while the gameplay pieces switch off (`obsidian-mods.md` section 5).
 - A change made only while one game call runs leaves nothing to undo when the mod switches off (`gameplay.md` section 5).
 
 ## 3. Channels for sending data
@@ -55,6 +55,10 @@ Check the bit widths in `network_messages.lua` before reusing a message: a value
 **Shared values that outlive a mission.** Lobby member data stays after a mission ends. Put the mission and run in every shared value, count whole numbers only, let the host share a clock, and keep the contribution of a leaving player in sums. The full rules from Helldivers Arcade are in `game-modes.md` section 6.
 
 **Signal with data every machine already has.** A mission seed has free digits above the seventh: a mode can mark the missions it starts there, and every machine knows without a message (`game-modes.md` section 2). Events every machine sees (an enemy dying) can drive the same local result on each machine.
+
+**Cosmetics by lobby share.** Freedom Reloaded shares liveries, accessories, nameplates and emotes as short texts: `<mission seed or "ship">;<network id>:<item>`. Every machine finds the unit by network id and draws the look. A reader ignores a text with another lead, so nothing from the last mission shows. The base item goes over the game network, so players without the mod see a vanilla piece. Send again only when the text changes, and offer the text again at intervals for a new lobby. One text holds 200 characters: vehicles needed a second one.
+
+**Rewards on each machine.** Pay from events every machine sees (`MissionManager.show_objective_completed`), not from the host alone **(inferred for machines that aren't the host)**. For kills, remember the last hit: the unit that did the damage may be gone when the kill arrives.
 
 **Undo on session change.** `obsidian.on_session(fn)` fires when the lobby clears or stops being cleared. Take back global edits, hidden items and carried entries there.
 

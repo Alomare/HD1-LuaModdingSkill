@@ -10,6 +10,7 @@ What a mod can change in how HELLDIVERS (2015) draws a frame, from the work on E
 4. Textures
 5. Lights
 6. Limits and risks
+7. Adding a step to the item shaders
 
 ## 1. Live values, no files
 
@@ -72,3 +73,27 @@ Only one mod can own the render config. Obsidian lets the last mod in the load o
 - Render config and shadow options apply at the next launch; dynamic-branch options apply live.
 - Out of reach: TAA (no motion vectors), MSAA (deferred RGBA8 G-buffer), new light types or G-buffer channels (need the executable). Anisotropic filtering works from the GPU driver; the sampler records aren't decoded.
 - Judge performance on a mid-range card, not a laptop GPU.
+
+## 7. Adding a step to the item shaders
+
+Freedom Reloaded recolors armors, weapons and vehicles by zone (liveries), with a glow, by putting a step into 56 compiled item shaders. The method fits any change to how items are shaded.
+
+- **Inject, don't rewrite.** The step is written in HLSL, compiled alone with `fxc`, and its instructions are moved into the compiled shader of the game right after the color texture is read. The inputs of the step become the registers the shader already has, the temporaries go after those of the shader, and the declarations (`dcl_temps`, `dcl_constantbuffer`, `dcl_resource`) grow to match. The container hash (DXBC) has to be computed again.
+- **Per-unit values** come from a new variable at the end of the constant buffer of the material, set from Lua per unit. **Per-item values** (a mask texture, the brightness of each zone) come from the material.
+- Setting a variable the material doesn't declare does nothing and gives no error. Check the material first when a color doesn't show.
+- Write the materials and textures into every bundle that has them, as the game does with textures.
+- **A mask per texture beats color rules.** Zones come from three things together: the color of the texel, the UV island, and the bones that hold the island (hands and feet are gear). Judge a whole island at a time, or a plate that fades from light to dark falls into two zones. Keep a file of corrections by texture hash; about any rule fails on some items.
+- Item textures are dark (trim about 0.4), so full-strength paint glows. Half strength looks right.
+- **Glow.** The lit pass has a fourth target that lamps use: color over the largest part, and that part over 6 in alpha. The pass must draw in the layer `gbuffer_self_illumination`; the layer `gbuffer` has three targets and drops the light without an error.
+- **Bloom goes by luminance after tone mapping**, so deep colors never get a halo. A step in the three tone mapping shaders that reads `self_illumination` and adds to the bloom image fixes that. Mark the light of the mod with a value the lamps of the game don't use (0.7 where the game writes 1), with a narrow window (0.68 to 0.72): a wide one made holograms brighter.
+- Pale glowing parts burn out to white. Scale the glow by how bright the color is.
+- Cost in a mission: none measurable (2.27 ms with, 2.42 ms without, which is noise).
+
+Checks before a game run, in this order:
+
+1. Read every library header back and compare the container hashes.
+2. Create every pixel shader on the software device of Direct3D (WARP).
+3. Check that every register is declared and in range, and that blocks close. WARP takes shaders a real card may hang on.
+4. Run the shader over a test picture, then start the game.
+
+The preview level of the Arsenal has three warm lights (orange, key, left). A mod that shows colors there should make them neutral, or every color looks wrong.

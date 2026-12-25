@@ -2,7 +2,7 @@
 
 Instructions and reference for AI coding agents that build Lua mods for HELLDIVERS (2015) with [Obsidian Mod Manager](https://github.com/Alomare/ObsidianLauncher) and the [Obsidian API](https://github.com/Alomare/ObsidianAPI). It works with Claude Code and with any agent that can read Markdown files: Codex, Cursor, Gemini CLI, Copilot, Aider and others.
 
-It covers the mod package and manifest, the game scripts and what to hook, multiplayer and session mods, camera mods, weapons and enemies, stratagems, HUD and menu drawing, graphics and textures, game modes, testing and releasing. Most of it comes from building and shipping real mods, such as [More Stratagems](https://github.com/Alomare/HD1-MoreStratagems) and [Shared Resupply](https://github.com/Alomare/HD1-SharedResupply).
+It covers the mod package and manifest, the game scripts and what to hook, multiplayer and session mods, camera mods, weapons and enemies, stratagems, HUD and menu drawing, graphics and textures, custom armors and emotes, game modes, testing and releasing. Most of it comes from building and shipping real mods, such as [More Stratagems](https://github.com/Alomare/HD1-MoreStratagems) and [Shared Resupply](https://github.com/Alomare/HD1-SharedResupply).
 
 ## Contents
 
@@ -15,6 +15,8 @@ It covers the mod package and manifest, the game scripts and what to hook, multi
 | `references/stratagems.md` | Stratagem data, menus, loadouts, cooldowns, payloads, icons |
 | `references/gameplay.md` | The camera frustum in gameplay, third person cameras, weapon range and aim, enemy detection, changes for one call |
 | `references/ui.md` | HUD and menu drawing, shipped images and fonts, world-space drawing |
+| `references/cosmetics.md` | Custom armors, helmets, capes and accessories, from the model to the game |
+| `references/animation.md` | Emotes, poses, custom clips, movement states |
 | `references/rendering.md` | Shading values, the render config, shader swaps, textures, lights |
 | `references/game-modes.md` | Expansions and modes: mission seeds, maps, campaign safety, lobby sync |
 | `references/memory-bridge.md` | Running Lua in the game while it runs, with the Memory Bridge of Obsidian API |

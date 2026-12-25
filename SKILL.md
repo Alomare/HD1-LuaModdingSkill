@@ -1,6 +1,6 @@
 ---
 name: hd1-lua-modding
-description: Build, fix and release Lua mods for HELLDIVERS (2015, also called Helldivers 1 or HD1) with Obsidian Mod Manager and the Obsidian API. Use this whenever the task touches an HD1 mod or the HD1 game scripts, such as new stratagems, weapons, HUD or menu changes, mission or enemy behaviour, mod options, multiplayer sync between players, obsidian.json manifests, hooks into game classes (InventoryComponent, LoadoutSettings, StateGame, menu screens), patch bundles, or releasing a mod to GitHub, even when the request only names a game feature and never says "mod" or "Lua". Not for HELLDIVERS 2.
+description: Build, fix and release Lua mods for HELLDIVERS (2015, also called Helldivers 1 or HD1) with Obsidian Mod Manager and the Obsidian API. Use this whenever the task touches an HD1 mod or the HD1 game scripts, such as new stratagems, weapons, armors, capes, emotes, HUD or menu changes, mission or enemy behaviour, mod options, multiplayer sync between players, obsidian.json manifests, hooks into game classes (InventoryComponent, LoadoutSettings, StateGame, menu screens), patch bundles, or releasing a mod to GitHub, even when the request only names a game feature and never says "mod" or "Lua". Not for HELLDIVERS 2.
 ---
 
 # HD1 Lua modding
@@ -19,6 +19,8 @@ Read only what the task needs.
 | `references/stratagems.md` | Stratagems: new ones, loadouts, cooldowns, payloads, icons, the HUD list |
 | `references/gameplay.md` | Camera mods, weapon range and aim, enemy detection and patrols, changing a rule for one call only |
 | `references/ui.md` | HUD additions, redrawn menus, images and fonts a mod ships, drawing in the 3D world, the aim cursor, mouse and keys |
+| `references/cosmetics.md` | Custom armors, helmets, capes and accessories: modeling to the look of the game, packing units, textures, livery zones, fitting to every armor |
+| `references/animation.md` | Emotes, poses, custom clips, movement states and speed |
 | `references/rendering.md` | Graphics: shading values, renderer settings, the render config, shaders, textures, lights |
 | `references/game-modes.md` | A mode apart from the campaign: expansions, mission seeds, map generation, keeping the campaign untouched, pausing |
 | `references/memory-bridge.md` | Asking the running game a question: values, which unit is which, call order, a hook tried live. Before writing a probe or a test build |
@@ -53,6 +55,7 @@ Read only what the task needs.
 - Session hooks stop in a lobby that isn't cleared. Global tables a mod replaces directly keep the changes there, so undo them in `obsidian.on_session`. A value changed only while one game call runs, and put back right after, needs no undo (`references/gameplay.md` section 5).
 - The camera frustum decides patrol alarms, spawns, the squad leash and more. A camera mod that changes the frustum changes gameplay (`references/gameplay.md` section 1).
 - A mod with personal pieces and gameplay pieces can declare parts (Obsidian 2.0.0), so the personal pieces keep running in public lobbies (`references/obsidian-mods.md` section 5).
+- A new texture needs four zero bytes after the DDS, and a new wearable unit needs a `bones` resource under the same name (`references/cosmetics.md`).
 - A Lua error inside a game update freezes the game. Guard hooks that run every frame.
 - Hiding something from a menu has three parts: the list the screen draws, the default data the game falls back to, and the data in the save. Missing one leaves the item reachable.
 - Spawning a unit from a package that isn't loaded stops the game, and the engine can't be asked first. Spawn only units known to be loaded where the code runs.

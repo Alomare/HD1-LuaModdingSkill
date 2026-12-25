@@ -77,7 +77,7 @@ Obsidian checks it on import and names the field that is wrong. Unknown fields a
 | `resources` | no | Game files to replace or add (below). |
 | `options` | no | Settings players change in the app (below). |
 | `keybinds` | no | Keys players can rebind. |
-| `parts` | no | Pieces of a session mod, each `client` or `session` (below). Obsidian 2.0.0. Not for libraries or expansions. |
+| `secondary_scopes` | no | Pieces of a session mod, each `client` or `session` (below). Obsidian 2.0.0. Not for libraries or expansions. |
 | `option_groups` | no | Headings that fold, to sort the options under (below). Obsidian 2.0.0. |
 | `option_previews` | no | Pictures of option values drawn from SVG templates (below). Obsidian 2.0.0. |
 | `loader_api` | no | Loader API version needed. `1` when left out. A loader with a lower version refuses the mod. |
@@ -138,7 +138,7 @@ Each entry replaces or adds a game resource. `type` and `name` are the game path
 | `variants`, `clips` | Per-language variants, single clips of a sound bank |
 | `bundle` | 16 hex digits. Required except with `clips`. |
 | `when` | Options that must have these values for the entry to be used. Changing such an option needs a new deploy. |
-| `part` | The part the entry belongs to (Obsidian 2.0.0). An entry of a part that is off isn't deployed. |
+| `secondary_scope` | The part the entry belongs to (Obsidian 2.0.0). An entry of a part that is off isn't deployed. |
 
 The boot bundle is `9cf71054ea26dddf`. UI art, fonts and materials a gui draws must be in it: a gui that lists a material that is not loaded can stop the game. The example mods put an icon texture and material there:
 
@@ -151,13 +151,13 @@ The boot bundle is `9cf71054ea26dddf`. UI art, fonts and materials a gui draws m
 
 Prefer hooks over replacing whole game scripts: a hook changes one function, so two mods can touch the same script. A resource is static and cannot switch off mid-game, so in a session mod use resources for data read at startup and hooks for behaviour. Making textures or materials from scratch needs tools that are not part of the manager; the example mods ship a `tools/build_icon.py` for the icon.
 
-### parts
+### secondary_scopes
 
-Obsidian 2.0.0. Splits a session mod into pieces, so the personal pieces keep running in a public lobby where the gameplay pieces switch off (rules in section 5).
+Obsidian 2.0.0. This file calls each one a part: the first betas named the list `parts` and the tag `part`, and Obsidian still reads both names. Splits a session mod into pieces, so the personal pieces keep running in a public lobby where the gameplay pieces switch off (rules in section 5).
 
 ```json
 "scope": "session",
-"parts": [
+"secondary_scopes": [
   { "id": "view", "scope": "client", "name": { "en": "Camera and view" } },
   { "id": "weapon_range", "scope": "session", "option": "max_weapon_range", "name": { "en": "Max weapon range" } }
 ]
@@ -250,7 +250,7 @@ All calls are on the global `obsidian`. `obsidian.version` is `1`. `obsidian.cap
 | `obsidian.keybind(id, fn, opts)` | Calls `fn` each time the key goes down. Session mod keys wait for a cleared lobby. `opts.always` leaves the key alone, for keys that act only on the screen of this player. |
 | `obsidian.on_session(fn, opts)` | Calls `fn(on)` when the loader switches this mod on or off. Undo lasting changes when `on` is `false`. |
 
-`obsidian.hook`, `on_frame`, `keybind` and `on_session` take `opts.part` (Obsidian 2.0.0) in a mod with parts: the registration belongs to that part (section 5).
+`obsidian.hook`, `on_frame`, `keybind` and `on_session` take `opts.secondary_scope` (Obsidian 2.0.0) in a mod with parts: the registration belongs to that part (section 5).
 
 ```lua
 obsidian.hook("Damage", "apply", function(original, target, amount, ...)
@@ -342,14 +342,14 @@ Any deployed session content stops Galactic War and leaderboard results being se
 
 ### Mods with parts
 
-Obsidian 2.0.0. A session mod with `parts` (section 2) tags each registration with the part it belongs to:
+Obsidian 2.0.0. A session mod with `secondary_scopes` (section 2) tags each registration with the part it belongs to:
 
 ```lua
-local VIEW = { part = "view" }
+local VIEW = { secondary_scope = "view" }
 obsidian.hook("CameraManager", "update", update_camera, VIEW)
 obsidian.on_frame(steer, VIEW)
-obsidian.keybind("toggle_view", toggle, { part = "view", always = true })
-obsidian.hook("FirearmComponent", "update_slaves", longer_range, { part = "weapon_range" })
+obsidian.keybind("toggle_view", toggle, { secondary_scope = "view", always = true })
+obsidian.hook("FirearmComponent", "update_slaves", longer_range, { secondary_scope = "weapon_range" })
 ```
 
 - Code of a client part runs in any lobby; code of a session part only in a cleared one. In a lobby that isn't cleared the game names the session parts that went off and says the rest keeps working.
@@ -373,6 +373,16 @@ obsidian.hook("FirearmComponent", "update_slaves", longer_range, { part = "weapo
 
 - A library declares `"scope": "library"`, checks `obsidian.scope()`, registers gameplay hooks only when it is `"session"`, and exports `obsidian.session.guard(M, { "list", "count" })`.
 - An expansion (`"scope": "expansion"`, `min_obsidian`, `requires` Obsidian API) enters through `wrap`, the menu or `obsidian.ui`, and the content in `hook`s. The host calls `obsidian.expansion.start()`, which answers `true` or `false, reason` (`players_missing`, `not_host`, `busy`, `not_expansion`). Every game in the lobby then gets `on_session(true)`. Check `obsidian.capabilities.expansion` first and return early if it is missing. Full details: `app/src/wiki/48-session-mods.md`.
+
+Lessons from Freedom Reloaded, a library other mods build on:
+
+- **Export small calls that check their input** (`add`, `grant`, `owns`, `list`, `get`) and log the reason for a refusal with the id of the item. An item another mod never made is shown as unsupported, not as an error.
+- Keep the rules pure (what exists, who owns it, what is worn) in one module, the drawing in another, and the export in a third. Every kind of item then follows the same three files, and tests cover the first without a game.
+- `obsidian.save_data` stores under the mod whose callback runs. A grant asked for by another mod has to be queued and written in a callback of the library.
+- Save data goes by mod id. A renamed id starts empty, so choose the id before the first release, and list every place that holds the old one: manifest, `requires` of other mods, option keys in profiles, exports.
+- A library can't declare secondary scopes. A library with a session part has `scope: "session"` with a client part, and everything personal names `secondary_scope`. Wrap that in one local `hook()` function, or a single forgotten tag moves a cosmetic hook to the session scope.
+- Read options when they are used, not once at load, so a change in the game counts at once. A test that compares the options in code with `obsidian.json` catches drift.
+- Put anything a mod author may want to vary behind a field with a default (a model per armor, a glow per zone), instead of a second call.
 
 ## 6. Using Obsidian API
 
