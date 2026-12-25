@@ -43,6 +43,21 @@ The game loads no new code at runtime (`loadstring` of source or bytecode answer
 - Practice missions (`api.mission.practice`) need no war and pay nothing. `api.effects.set("no_spawns", true)` and `("freeze", true)` keep them quiet. Objectives are random: look the wanted one up through `api.game.slaves("objective_carry_object")` and teleport there. Don't spawn objective objects by guessed names; that ended the game.
 - Training missions have `is_training` set. Set it to false to test rewards, and back to true before the end screens, which save XP.
 
+### Scenarios
+
+For a mod with many screens, a scenario per topic (a script of 20 to 40 lines, one launch each) covers most of what a person would click through. Freedom Reloaded has eight of them. What made them reliable:
+
+- Read the state through the Memory Bridge and compare it with what is wanted, then take a picture for the look. The bridge cuts an answer at 700 bytes: split long ones.
+- Put the chosen entry of a menu where the test needs it through the bridge, then press the real key. That skips the walk through the menu and still runs the code of the key.
+- Start from empty mod save data, and put the file of the player back at the end. Test the first launch too: nothing owned, no DLC (answer `{}` from `DlcSettings.get_combined_entitlements`), no other mod installed.
+- `api.mission.abort()` goes to the end screens, and those wait for a key each. Press the select key until `api.game.on_ship()` is true. Without that the next step runs on a score screen.
+- A harness with a flag such as "mission is ready" has to clear it when the mission ends. Otherwise the second mission of a session looks as if it never started, and the idle Helldiver dies.
+- **Split screen without a second person:** the ViGEmBus driver gives Windows a virtual Xbox controller, and a small script can press its buttons. On the ship a new pad joins with A. `api.ui.open(name, { pad = n })` opens a menu for that pad. It gives the focus to that one pad only. For a screen all players share, such as the Loadout screen, call `api.game.state():show_menu("loadout", { mission_seed = seed })` without a pad, as the game does. Otherwise the second pad looks dead.
+- **Friends without a second machine:** on the Loadout screen, give the screen a stand-in `parent` whose `players` hold made-up entries (`player_go` with `exists`, `owned`, `get`, `set`, `owner`), call `setup_loadout(i)` for them, and answer `api.lobby.shared` with what a friend would send. Send nonsense from one of them as well: a friend may have mods this machine lacks.
+- The words of a mod in other languages: set `LocalizationManager.current_language` to `fr`, `es`, `bp`, `ru` or `chs`, and `obsidian.text` and `game_text` follow, while the texts of the game stay as they are. Don't call `LocalizationManager:switch_language(code)` in a running game: it unloads the texts in use and the game closes (0xC0000005 at 0x15d379). The game chooses its language at launch only. The UI scale is `SaveManager:set("ui_scale", 0.7)`, read when a menu opens.
+- **Give every wait a deadline.** A timer in the harness closes the game after five minutes whatever the scenario waits for, and the clean-up still runs. Queue several scenarios in one script with the input from `/dev/null` and a line of output per finished run. A queue without that once stood still for an hour.
+- Run the mod together with every other mod of the author, and read the loader log for errors and `obsidian.profiler` for the cost on each screen.
+
 ## 4. Probes
 
 - A probe is a named function shipped inside the test mod and run with a command (`cmd:probe orbs`). It answers one question: spawn candidate units, read a value, call an engine function once.

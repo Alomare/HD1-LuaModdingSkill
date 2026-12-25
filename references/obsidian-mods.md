@@ -271,6 +271,7 @@ end)
 | `obsidian.settings.get(id)` | Value of option `id`: the value the player chose, or the default. Changes in the app apply at next game start, with no deploy. |
 | `obsidian.text(key, ...)` | Text from `locales/`, in the game language, English fallback. Extra args fill `%s` and `%d`. |
 | `obsidian.log(...)` | Writes a line to the mod log. |
+| `obsidian.game_text(key, words)` | Answers a text key of the game with words of the mod, by language (`{ en = , fr = }`). Use it for the names a game menu looks up. A hook on `LocalizationManager.string` runs for every text on screen each frame. |
 | `obsidian.storage.get(key, default)`, `set(key, value)`, `all()` | Strings, numbers and booleans kept between launches. `set(key, nil)` removes. Written at once, so never every frame. |
 | `obsidian.toast(text, seconds)` | Short message at the top left. |
 | `obsidian.notify(text, seconds)` | Message in the game hint box (default 7 s). Rare, important messages. Up to 3 waiting per mod, then `false, "queue_full"`. |
@@ -378,7 +379,15 @@ Lessons from Freedom Reloaded, a library other mods build on:
 
 - **Export small calls that check their input** (`add`, `grant`, `owns`, `list`, `get`) and log the reason for a refusal with the id of the item. An item another mod never made is shown as unsupported, not as an error.
 - Keep the rules pure (what exists, who owns it, what is worn) in one module, the drawing in another, and the export in a third. Every kind of item then follows the same three files, and tests cover the first without a game.
-- `obsidian.save_data` stores under the mod whose callback runs. A grant asked for by another mod has to be queued and written in a callback of the library.
+- `obsidian.save_data` and `obsidian.storage` belong to the mod whose code runs, for reads as well as writes. In a function the game calls directly (a method of your own menu class) or inside a hook of another mod, a read answers nothing, or a value of that mod. Freedom Reloaded lost the look of a loadout that way. Keep the values in memory once read, write them from a frame function, and send every read through a function of your own that `obsidian.hook` wraps:
+
+  ```lua
+  local store = { get = function() end }
+  obsidian.hook(store, "get", function(_, key) return obsidian.save_data.get(key) end)
+  ```
+
+  Inside the hook the loader sets the mod again, whoever called `store.get`.
+- The loader switches a mod off after 10 errors in all, from hooks and frame functions together. In a large mod one broken part takes the rest with it. Run each part of the frame function in a `pcall` of its own, log its error once, and let it rest some seconds after a few failures in a row.
 - Save data goes by mod id. A renamed id starts empty, so choose the id before the first release, and list every place that holds the old one: manifest, `requires` of other mods, option keys in profiles, exports.
 - A library can't declare secondary scopes. A library with a session part has `scope: "session"` with a client part, and everything personal names `secondary_scope`. Wrap that in one local `hook()` function, or a single forgotten tag moves a cosmetic hook to the session scope.
 - Read options when they are used, not once at load, so a change in the game counts at once. A test that compares the options in code with `obsidian.json` catches drift.
