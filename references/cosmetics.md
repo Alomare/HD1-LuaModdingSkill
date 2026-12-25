@@ -59,6 +59,7 @@ What worked for a full armor from scratch:
 - **Unwrapping a creased low-poly mesh** in Blender (`smart_project`) can run for minutes without an end. Grouping connected triangles by normal and packing the groups on a coarse grid takes seconds.
 - **The neck**: weight the lower half to the body and give the helmet the upper half, from `neck` to `head`. A neck that belongs only to the body leaves a hole when the head tilts.
 - **Pouches, radios and holsters** get one averaged set of weights each, so they don't bend. Zero the weights of the other leg on each thigh.
+- **The game leaves out faces that look away**, and Blender shows them, so pinholes only appear in the game. When code builds the mesh, make neighbouring triangles agree on a side and let each connected part vote on which side is out. A test for each triangle alone fails on rims and flat ends. To find the rest, cast rays from around the model and list hits on back faces.
 - **Pose the finished GLB in Blender** (thigh 75 degrees, knee 95, elbow 75, shoulder up) before a run of the game. Wrong weights show at once.
 
 Prove the path first with a change nobody can miss, such as wider shoulders on the default body. Then add one thing at a time: the unit with the material of the game, the new material, the new textures. When the game closes, the last step is the cause.
