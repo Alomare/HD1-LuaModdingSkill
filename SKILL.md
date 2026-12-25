@@ -19,6 +19,7 @@ Read only what the task needs.
 | `references/stratagems.md` | Stratagems: new ones, loadouts, cooldowns, payloads, icons, the HUD list |
 | `references/gameplay.md` | Camera mods, weapon range and aim, enemy detection and patrols, changing a rule for one call only |
 | `references/ui.md` | HUD additions, redrawn menus, images and fonts a mod ships, drawing in the 3D world, the aim cursor, mouse and keys |
+| `references/menus.md` | A new tab in the Armory, new slots on the Loadout screen, redrawing a screen of the game, centring icons |
 | `references/cosmetics.md` | Custom armors, helmets, capes and accessories: modeling to the look of the game, packing units, textures, livery zones, fitting to every armor |
 | `references/animation.md` | Emotes, poses, custom clips, movement states and speed |
 | `references/rendering.md` | Graphics: shading values, renderer settings, the render config, shaders, textures, lights |

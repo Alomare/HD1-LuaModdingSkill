@@ -87,6 +87,7 @@ api.cosmetics.define({
 - Names of the game: armors are `M<number>`, helmets `Mk<number>`, then the nickname in quotes. A letter marks a variant (`M10l 'Pilot'` is light, `M4h 'Defender'` heavy).
 - Some capes and helmets of the game aren't loaded in missions. To offer one, ship a copy of the unit and textures in the boot bundle.
 - A "no cape" item can be a cape unit reduced to a few specks hidden inside the chest.
+- A mod with cosmetics and a stratagem or passive is a session mod with two parts. Give every file of the cosmetics the `client` part through `secondary_scope`: files without a part count as session content and keep players without Obsidian out of a public lobby (`obsidian-mods.md` section 5).
 
 ## 4. Body shape and proportions
 

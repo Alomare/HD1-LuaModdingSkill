@@ -15,6 +15,7 @@ It covers the mod package and manifest, the game scripts and what to hook, multi
 | `references/stratagems.md` | Stratagem data, menus, loadouts, cooldowns, payloads, icons |
 | `references/gameplay.md` | The camera frustum in gameplay, third person cameras, weapon range and aim, enemy detection, changes for one call |
 | `references/ui.md` | HUD and menu drawing, shipped images and fonts, world-space drawing |
+| `references/menus.md` | New tabs in the Armory, new slots on the Loadout screen, redrawn screens, icons |
 | `references/cosmetics.md` | Custom armors, helmets, capes and accessories, from the model to the game |
 | `references/animation.md` | Emotes, poses, custom clips, movement states |
 | `references/rendering.md` | Shading values, the render config, shader swaps, textures, lights |
