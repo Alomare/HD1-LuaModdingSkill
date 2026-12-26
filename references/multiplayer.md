@@ -71,3 +71,9 @@ Offline tests can check decisions; only the game settles timing. Ask the tester,
 3. Respawn, and joining mid-mission.
 4. A lobby that isn't cleared (a player without the mod): no errors, vanilla behaviour.
 5. Host leaving (host migration), if the mod keeps state on the host.
+
+## Who decides what a hit costs
+
+- Every machine works out every hit on an enemy, and the machine that runs the enemy has the last word. A mod that changes damage has to answer the same on all of them, so share what a player's hits are worth (`api.lobby.share`) and look it up by the Helldiver behind the hit.
+- The exception is a hit that finishes an enemy: the machine of the player who landed it sends the kill. So with a host that doesn't have the mod, a damage bonus counts on the enemies the player's machine runs and on finishing hits, and nowhere else.
+- `api.combat.scale_hits(fn)` (Obsidian API 1.63.0) asks `fn(owner_unit, victim)` for a factor on each hit, shields included. The faction of the victim comes from `api.catalog.enemy(Unit.get_data(victim, "unit_path")).faction`. Checked on enemies of the three factions with the player as host.

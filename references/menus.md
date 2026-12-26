@@ -25,6 +25,8 @@ Learned with Freedom Reloaded, which adds two tabs to the Armory and redraws the
 - Only materials given to `set_clippable_materials` are cut by a clip region. Add yours to that list, or cut the picture by its `uv`.
 - `selectionbox_outline_01` is a filled picture with a bright edge. Draw it behind the tile, or it covers what is on it. `selectionbox_01` is made to lie under words and icons.
 - The blink comes from the parent: `self.parent.selection_blink` and `selection_outline_blink`. Use both as the game does: `Color(200 - 80 * blink, ...)` and `Color(255 - 120 * outline_blink, ...)`.
+- The Loadout screen has two selection styles. The loadout buttons and the stratagem icons get the pulsing outline, everything else (weapons, perks, rows of a list, Confirm) gets the pulsing tint of `selectionbox_01`. Under the mouse it is `selectionbox_mouseover_01` with an alpha of `100 - 40 * blink`.
+- The icons of that screen are not one color: weapons are a flat 198 grey, helmets, armor and capes are 255 white, sidearms and perks of the DLC lie between 206 and 255. Side by side the difference shows. Tint the lighter ones by 198 divided by the brightness of the picture.
 
 ## 2. A new tab in the Armory
 
