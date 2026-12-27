@@ -10,6 +10,7 @@ Learned with Freedom Reloaded, which adds two tabs to the Armory and redraws the
 4. Running a screen without opening it
 5. Icons
 6. Checking the result
+7. A window and a prompt on the ship
 
 ## 1. Which gui a screen draws with
 
@@ -81,3 +82,17 @@ MenuScreenLoadout.setup_loadout(screen, 1)
 - Compare a screenshot with one of the game taken at the same UI scale.
 - A screenshot can catch a frame before the gui is drawn: the ship without a menu, or half of one. Take it again before looking for a bug.
 - For a full body in a preview use a stance with the weapon held low. Aimed at the camera, a rifle hides the chest and leaves the frame.
+
+## 7. A window and a prompt on the ship
+
+Checked with a second player on a controller, for a window that opens beside one of the crew.
+
+**The window.** A class made with `class("my_window", "MenuScreenBase")` opens like a menu of the game: put an instance in `StateMenu.screens[name]`, call `state_menu:show_menu(name, { user_pad_number = pad })`, and close it with `self.parent:pop_menu()`. Keys, mouse, controller, sounds and the frozen Helldiver come with it.
+
+**The prompt.** Draw it with the function the game uses for people and terminals, from any place that has the HUD: `hud:draw_interactable_final(state, gui, text, alpha, position, 0, nil, nil, highlighted, nil, nil, dt, "pad" .. n)`.
+
+- It shows the icon of the right key or button without further work.
+- Set `hud.cross_string = nil` before and after the call, or text of the prompt before it stays.
+- Keep one `state` table per prompt.
+- Read the key itself from the masters of the `InputComponent`: `state.output_table.interact`, with `state.pad_number` for who pressed it.
+- Stay away while the player has something else to interact with (`interactor` state, `interactable_unit`), and put the spot a step away from the crew member, or one key press starts both.

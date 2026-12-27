@@ -121,6 +121,8 @@ Building it from code works well: distance functions for cloth and body, turned 
 - Paint large (2048) and scale down. Bake ambient occlusion in Blender and multiply it in.
 - Write every mip level down to 1x1 in the format of the original (DXT1, DXT5, ATI2), then the four zero bytes.
 - To replace an emblem on a vanilla cape: fill the cloth under the old emblem from the texels around it, continue the folds through the hole, then paint the new emblem with the edge, stains and fold light of the old one. Copy the gloss and normal maps unchanged. The cape uses only part of the picture (about 0.04 to 0.82 of the height hangs), so place the emblem by what shows.
+- **The shape of a cape's lower edge is in the picture, not in the mesh.** The default capes share one mesh, and the alpha of the color map cuts the edge. A point, a swallowtail or a round edge is a new alpha. If the shape hangs lower than the old one, start from a cape with longer folds, and paint a border along the edge in the zone mask as trim so a livery colors it.
+- Pillow's `resize` on an RGBA picture blackens the color where alpha is 0. That shows as dark patches along the cut. Resize color and alpha apart.
 
 ## 7. Liveries: zones on a custom piece
 

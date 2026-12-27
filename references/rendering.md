@@ -11,6 +11,7 @@ What a mod can change in how HELLDIVERS (2015) draws a frame, from the work on E
 5. Lights
 6. Limits and risks
 7. Adding a step to the item shaders
+8. Particles in another color
 
 ## 1. Live values, no files
 
@@ -97,3 +98,7 @@ Checks before a game run, in this order:
 4. Run the shader over a test picture, then start the game.
 
 The preview level of the Arsenal has three warm lights (orange, key, left). A mod that shows colors there should make them neutral, or every color looks wrong.
+
+## 8. Particles in another color
+
+The colors of an effect are inside its `.particles` file: 10 colors per layer, as 30 little-endian floats in 0 to 255 (red, green, blue). For grey smoke, search for 30 equal floats, write the new color over them, and ship the file under a new name with a copy of the material. Checked with the smoke of the smoke grenade in green. Loaded from the boot bundle, the copy works on every biome.
