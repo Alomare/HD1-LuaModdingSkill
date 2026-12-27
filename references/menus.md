@@ -96,3 +96,7 @@ Checked with a second player on a controller, for a window that opens beside one
 - Keep one `state` table per prompt.
 - Read the key itself from the masters of the `InputComponent`: `state.output_table.interact`, with `state.pad_number` for who pressed it.
 - Stay away while the player has something else to interact with (`interactor` state, `interactable_unit`), and put the spot a step away from the crew member, or one key press starts both.
+
+**Tabs on a terminal of the ship.** The encyclopedia terminal opens `screens.encyclopedia` of the ship's state. Put a screen of the mod there, with tabs like the Armory, and make the screen of the game its first tab. Do it from a hook on `StateMenu.show_menu`, and keep the screen of the game if anything fails. The label over the terminal is drawn by `InteractableMenuScreenComponent.draw_ui`.
+
+**Fonts.** The game only has bitmap fonts: Insignia for titles (96 px) and Handel Gothic for text (33 px). Outlines can be traced from the title font cleanly. The text font is too small for clean large letters.

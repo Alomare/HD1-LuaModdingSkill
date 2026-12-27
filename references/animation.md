@@ -35,7 +35,7 @@ Playing, holding and shipping animations on a Helldiver in HELLDIVERS (2015). Le
 - A clip started this way doesn't move by itself, not even a clip of the game. Only the **first** `crossfade_animation_set_time` of an id counts. The way that works: blend into the place the clip will have reached, then start the clip again every frame with blend 0, one step further.
 - An animation of the game that is ending covers a clip started with it. Start the clip again 0.12 s later.
 - `no_animation_fullbody` ends the clip.
-- A clip that doesn't exist closes the game, past `pcall`.
+- A clip that doesn't exist closes the game, past `pcall`, with a crash at RVA `0x2bf974`.
 - To freeze an emote, hold the pose of the bones. Setting the state of the animation each frame starts the clip again.
 - Bones turned by hand: see `gameplay.md` section 2 for the order of updates.
 
@@ -79,5 +79,5 @@ end)
 ## 7. Traps
 
 - Plain tables passed where the engine expects a vector crash the game with no report (`Quaternion.rotate`, positions from `api.world.placement`). Build a `Vector3` first.
-- One access violation in the animation blender (RVA `0x2bf974`) was seen with the Arsenal idle, once. The cause isn't known.
+- An access violation in the animation blender at RVA `0x2bf974` means a clip that isn't deployed was played, such as the clip of a mod that is off. Seen three times out of three. Check clip names when the mod is built.
 - The extraction shuttle runs the landing from its unit script wherever it spawns, with an explosion that ends the game in menus. Skip `FlowCallbacks.explosion` there.
