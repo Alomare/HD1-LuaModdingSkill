@@ -11,6 +11,7 @@ Learned with Freedom Reloaded, which adds two tabs to the Armory and redraws the
 5. Icons
 6. Checking the result
 7. A window and a prompt on the ship
+8. Questions, typing and the clipboard in a menu
 
 ## 1. Which gui a screen draws with
 
@@ -53,6 +54,8 @@ Learned with Freedom Reloaded, which adds two tabs to the Armory and redraws the
 - The random loadout is number 4 and locks the selection on the button.
 - Another machine only sends the picks the game knows. Share the rest through `api.lobby.share`, and have a default for players without the mod.
 - The game always opens on loadout 1.
+- The items of the game have a numeric `id` for stratagems. Compare and save them by `name`.
+- For more than three loadouts, keep them in a save of the mod and hand the one in use to the game as loadout 1.
 
 Things a card can show can change per loadout too. A look per loadout means writing `customization` in the save and sending `set_customization` to the avatar on the ship. Other players see that as an ordinary change of clothes, with or without the mod.
 
@@ -100,3 +103,19 @@ Checked with a second player on a controller, for a window that opens beside one
 **Tabs on a terminal of the ship.** The encyclopedia terminal opens `screens.encyclopedia` of the ship's state. Put a screen of the mod there, with tabs like the Armory, and make the screen of the game its first tab. Do it from a hook on `StateMenu.show_menu`, and keep the screen of the game if anything fails. The label over the terminal is drawn by `InteractableMenuScreenComponent.draw_ui`.
 
 **Fonts.** The game only has bitmap fonts: Insignia for titles (96 px) and Handel Gothic for text (33 px). Outlines can be traced from the title font cleanly. The text font is too small for clean large letters.
+
+## 8. Questions, typing and the clipboard in a menu
+
+Checked in a tab of the Armory.
+
+**A yes or no question.** `self.dialog = MenuScreenConfirmationDialog(parent)`, then `self.dialog:on_enter({ confirmation_text =, callback_object = self, callback_params =, selected_option = 2, background_alpha = 0.9 })`. The answer comes to `self:on_dialog_confirmation(yes, params)`. Option 2 is No, the safe one to start on.
+
+**Typing.** `Keyboard.keystrokes()` lists what was typed since the last frame, as text, with `Keyboard.ENTER`, `ESCAPE` and `BACKSPACE` as numbers. Read it once per frame in `handle_input`, and return true from there while the player types, or letters such as Q and E change the tab.
+
+- Backspace has to take a whole UTF-8 character: `text:gsub("[^\128-\191][\128-\191]*$", "")`.
+- Leave out control characters and `|`, which starts a format code in the text of the game.
+- The game has no keyboard on the screen, so a controller alone can't type. Let its buttons end the typing.
+
+**Clipboard.** `Application.set_clipboard_text(text)` and `Application.clipboard_text()` work in the retail game. Wrap both in `pcall`: the clipboard may hold a picture or be in use.
+
+**Codes to share.** Give the items a fixed list with numbers in the code and never change the order after a release. Put items of other mods in by a hash of the id, and a check character at the end, so a typing mistake is not taken for another loadout.
