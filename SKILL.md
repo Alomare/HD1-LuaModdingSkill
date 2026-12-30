@@ -23,6 +23,7 @@ Read only what the task needs.
 | `references/cosmetics.md` | Custom armors, helmets, capes and accessories: modeling to the look of the game, packing units, textures, livery zones, fitting to every armor |
 | `references/animation.md` | Emotes, poses, custom clips, movement states and speed |
 | `references/rendering.md` | Graphics: shading values, renderer settings, the render config, shaders, textures, lights |
+| `references/terrain.md` | Planet maps, own models with collision, own levels, materials of ground and buildings, enemies and height |
 | `references/game-modes.md` | A mode apart from the campaign: expansions, mission seeds, map generation, keeping the campaign untouched, pausing |
 | `references/memory-bridge.md` | Asking the running game a question: values, which unit is which, call order, a hook tried live. Before writing a probe or a test build |
 | `references/live-testing.md` | Scripted runs in the game: protecting the save, a command-driven test mod, probes, checklists for a tester |

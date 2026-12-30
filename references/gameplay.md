@@ -108,12 +108,11 @@ Checked in game with small versions of the three bosses in Freedom Reloaded, on 
 
 **A pool of acid.** `gameobjects/gameobject_toxic_area` hurts who stands in it, on every machine, but shows little. `SpawnAreaEffectComponent` has `field_active` and `time_until_end` for a picture on it: `rendering.md` section 10.
 
-**Encyclopedia.** Entries are tables in `EncyclopediaSettings.information`: groups (`enc_bug` and so on) with `entries` of `name`, `description`, `image`, `image_size = { 256, 360 }`, `layout = "vertical"`, `unlock_key` and four `attributes`. Pictures are 384 by 540. The game marks an enemy as met by `enemy_info.enemy_name`, in the save of the player.
+**Encyclopedia.** Obsidian API 1.63 makes entries: `api.encyclopedia.define({ name, group, title, description, facts, picture, picture_material, locked })`, then `discover(name)` once the player met it. The mod keeps nothing: the API remembers what was found, marks it new and answers for it in the menu. Guide: "Entries in the Encyclopedia" in `REFERENCE.md` of the API.
 
 - Leave `enemy_name` out of the settings of a new enemy, or meeting it unlocks the entry of another.
-- Keep what was met in the data of the mod, and answer for the entries of the mod in hooks on `MenuScreenEncyclopedia.is_unlocked` (known, new) and `mark_viewed`. A key of the mod in the save of the game would stay there after the mod is gone.
-- Add the entries in a hook on `on_enter`, once, found by a field of the mod.
-- A picture of the mod works from a material in the boot bundle, listed with `obsidian.ui.list_with(material, "menu/menu")`. The shader of the pictures of the game (`0xe126fc82`, always loaded) draws the lines of a screen over them. The material takes the picture in channel `0x3aa8b87e` and the lines in `0x7c543e59`, a texture to ship too, with the numbers `0x4d392d3e` = 1.5, `0x79956613` = (0, 1.13) and `0xa6b35223` = (0, -0.05).
+- The game draws its pictures as on an old screen, with pale lines and a band that rolls down. `python tools/encyclopedia.py --material mymod/encyclopedia --out res beast.png` makes the texture and the material that look the same, and prints the lines for `resources`.
+- In the game data an entry is a table in `EncyclopediaSettings.information`, in a group (`enc_bug` and so on), with `name`, `description`, `image`, `image_size = { 256, 360 }`, `layout = "vertical"`, `unlock_key` and four `attributes`; the pictures are 384 by 540. The game marks an enemy as met by `enemy_info.enemy_name`, in the save of the player: a mod that writes a key of its own there leaves it behind when it is removed.
 - About 300 characters of description fit without scrolling.
 - `obsidian.save_data` holds strings, numbers and booleans, no tables: use one key for each enemy.
 

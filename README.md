@@ -19,12 +19,14 @@ It covers the mod package and manifest, the game scripts and what to hook, multi
 | `references/cosmetics.md` | Custom armors, helmets, capes and accessories, from the model to the game |
 | `references/animation.md` | Emotes, poses, custom clips, movement states |
 | `references/rendering.md` | Shading values, the render config, shader swaps, textures, lights |
+| `references/terrain.md` | Planet maps, own models with collision, own levels |
 | `references/game-modes.md` | Expansions and modes: mission seeds, maps, campaign safety, lobby sync |
 | `references/memory-bridge.md` | Running Lua in the game while it runs, with the Memory Bridge of Obsidian API |
 | `references/live-testing.md` | Scripted in-game runs, probes and tester checklists |
 | `references/orchestration.md` | Splitting a large mod across several agents |
 | `assets/mod-template/` | A mod skeleton to copy, with working offline tests |
 | `tools/bridge.py` | The Memory Bridge driver: sends Lua to the running game and prints the answer (Python 3.8+, no packages) |
+| `tools/encyclopedia.py` | Makes pictures for Encyclopedia entries, with the screen lines of the game over them (needs Pillow) |
 | `assets/bridge-scripts/` | Example scripts for the bridge: where things are, tracing calls, watching a value, frame times, screenshots |
 
 ## Install
