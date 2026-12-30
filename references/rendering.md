@@ -12,6 +12,7 @@ What a mod can change in how HELLDIVERS (2015) draws a frame, from the work on E
 6. Limits and risks
 7. Adding a step to the item shaders
 8. Particles in another color
+9. Particles in another size
 
 ## 1. Live values, no files
 
@@ -102,3 +103,30 @@ The preview level of the Arsenal has three warm lights (orange, key, left). A mo
 ## 8. Particles in another color
 
 The colors of an effect are inside its `.particles` file: 10 colors per layer, as 30 little-endian floats in 0 to 255 (red, green, blue). For grey smoke, search for 30 equal floats, write the new color over them, and ship the file under a new name with a copy of the material. Checked with the smoke of the smoke grenade in green. Loaded from the boot bundle, the copy works on every biome.
+
+## 9. Particles in another size
+
+From Lua, `World.create_particles(world, effect, position, rotation, scale)` takes a scale (a Vector3). Effects that a unit's flow plays have none: they come at full size whatever the scale of the unit. Ship a shrunken copy of the `.particles` file and point the flow at it.
+
+The flow names an effect by the 64-bit hash of its path, near the end of the `.unit` file, so the hash can be replaced in place.
+
+Every effect has a material of the same name. Ship a copy of that too: playing an effect without it crashes the game at RVA `0x7fceb`.
+
+The file is little-endian words. Each layer starts with 8 of them, the second always 196: where its starting values begin, counted from 28 bytes after the start of the layer. The fourth is where they end. A starting value is a type and its words:
+
+| Type | Words after it |
+|---|---|
+| 0, 7 | cleared channels: 2 and 3 words |
+| 1 | channel, min, max: a size, an angle or a lifetime |
+| 2 | channel, min, max, 5 more: a speed in a cone |
+| 3 | x, y, z: a place |
+| 4 | 0, two corners: a place in a box |
+| 5 | channel, 3 words: a frame of the picture |
+| 6 | channel: no speed |
+| 8 | channel, two corners: a speed in a box |
+| 9, 10 | a turn (8 words) and a direction (7 words) |
+| 11 | 0, 2 radii, 2 heights, 2 angles, 3 words: a place in a ring |
+| 12 | 0, channel, 0, 3 speeds, 2 words: a speed away from the middle |
+| 13 | 5 words, a count, then a place and a direction for each: places on a model |
+
+A channel of type 1 is a size when the drawing part has a curve for it: `3, channel, age channel, lifetime channel, 16`. Gravity is `3, speed channel, x, y, z` after the starting values. Multiply the sizes, places, speeds and gravity by one number, and the effect looks the same from closer, with the same timing. This reads 429 of the 461 effects of the game in full. The rest are mostly flamethrowers (type 15).

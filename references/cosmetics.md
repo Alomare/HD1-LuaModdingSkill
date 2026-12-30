@@ -68,6 +68,7 @@ Prove the path first with a change nobody can miss, such as wider shoulders on t
 ### When the game closes or freezes
 
 - **Mesh table ids.** The table has, for each mesh, five u32: name hash, node, geometry id, skin id (0 for none), flags. Ids start at 1 and are shared: geometries first, then skins. Removing a geometry without renumbering makes a mesh use a skin as geometry, and `World.spawn_unit` crashes at `helldivers.exe` RVA `0x288bf2`, `0x288efc` or `0x288f00`.
+- **Materials split over more batches than the game's model has.** Drawing it crashes at RVA `0x28945c`, seen with a remodeled boss of two materials. Keep the bone sets of the game's model when converting, so each material stays in as many batches as it had.
 - **A model that isn't loaded** crashes at RVA `0x35002` when selected. `Application.can_get` doesn't exist in the retail game, so Lua can't ask first.
 - **A texture without four zero bytes after the DDS** freezes the game on a black screen at start, even when nothing uses the texture.
 - There is no small limit on the number of pieces: 12 extra helmets, bodies and capes at once all drew.

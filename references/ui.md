@@ -128,4 +128,4 @@ From the WARBONDS tab, the extra rows of the Profile tab and the loadout tiles o
 
 **The Loadout screen.** Tiles are entries of `loadout_menu`, and entries between two of the game (2.5, 3.5) work for tiles in between. Keep the picks of a mod in the save data of the mod, never in the save of the game: where the game has to hold something, write an item every player owns.
 
-**Sounds.** The game can't play a sound its banks don't have. A mod can play PCM through Windows (`winmm` waveOut) and then has to apply the volume sliders: 4 dB a step, silent at 0. Fade the music and ambience of the ship while a soundtrack plays, and bring them back on every way out of the screen.
+**Sounds.** The game can't play a sound its banks don't have. A new event with clips of the game in another pitch or volume is possible (`gameplay.md` section 7), and keeps the place in the world and the volume sliders. For a clip of its own, a mod can play PCM through Windows (`winmm` waveOut) and then has to apply the volume sliders: 4 dB a step, silent at 0. Fade the music and ambience of the ship while a soundtrack plays, and bring them back on every way out of the screen.

@@ -9,6 +9,8 @@ Gameplay rules that camera mods and balance mods run into. The facts come from t
 3. Weapon range and aim
 4. Enemy detection and patrols
 5. A change for one call only
+6. An enemy of your own
+7. Sounds made from the game's
 
 ## 1. The camera frustum is gameplay
 
@@ -74,3 +76,35 @@ end)
 - A settings table shared by every enemy of a type can't change for one enemy. Hand the call a shadow table instead: `setmetatable({ enemy_info = setmetatable({ aggro_range = 150 }, { __index = info }) }, { __index = settings })`, set in `context.settings` for the call and taken out after. Keep one shadow per settings table in a weak-keyed cache, so a frame makes no new tables.
 - Engine functions can be swapped the same way, with `rawset` on the table for the length of the call: `Quaternion.forward` for aim (section 3), `Gui.bitmap_uv` to drop one image the game draws (`ui.md` section 6).
 - `stratagems.md` section 7 uses the same pattern for payloads.
+
+## 6. An enemy of your own
+
+Checked in game with small versions of the three bosses in Freedom Reloaded, on one machine **(a second player is untested)**.
+
+**The carrier.** Every machine makes the unit it is told of by path, so an enemy with a new path breaks the game of a player without the mod. Let the enemy travel as one of the game's, its carrier: `Unit.set_data(unit, "unit_path", carrier)` before `EntitySpawner:create_entity`. Players without the mod then see and fight the carrier. Machines with the mod need a sign: a network field of the carrier that it never changes (`turret_rotation` on most), set in a hook on `EntityManager.create_game_object_fields` and read in `EntitySpawner.mirror_entity`.
+
+- `EntityAux.component_list` reads the parts of an entity once for each `unit_path`, from the first unit of it. Spawn and destroy a real carrier first when the cache has none, or the model's data decides for both.
+- Settings come from `settings_path` in the unit's data. Put a table of your own in `LuaSettingsManager.settings_path_to_settings` under a new path, and pass that path to `add_masters` and `add_slaves`.
+- What the enemy does has to fit the carrier's parts and RPCs. A weapon that is an entity of its own (the guns of the cyborg boss) can't come along. The shooting in `EnemyComponent` can: give the settings `weapon_info`, `shoot_events` and `shoot_effect`, and send `rpc_enemy_shoot_event`.
+- `health` travels as a number up to 32767.
+- `rpc_animation_state` tells a joining machine an animation by number, which means another one on the carrier. Leave it out for these units.
+
+**Size.** `Unit.set_local_scale` changes the picture and leaves the hit boxes. Spawn with a scaled pose instead: `Matrix4x4.set_scale(pose, scale)`, then `World.spawn_unit(world, path, pose)`. `EnemyComponent` then scales each enemy between `scale.min` and `scale.max` of the unit's data, so set both.
+
+**States.** `EnemyComponent.initial_states[enemy_type]` has `setup`, `spawned`, `migrated` and `remove_slave`. A state is a table with `name`, `on_enter`, `update` and `on_exit`, and `EntityStateMachine.change_state` puts the next one in `context.state.new_state`. So the states of a game enemy can be reused in shells that swap the next state for one of yours.
+
+**Packages.** The game loads one enemy package a mission. The bosses are in `resource_packages/race_<enemy>_boss`. Load it in a hook on `GeneratedLevel.load_resources`, hold `has_loaded_resources` until it is online, and unload it in `release_enemy_package`. It took 0.3 s.
+
+**Waves.** An alarm buys waves by cost from `EncounterSettings[enemy]`, which `EncounterManager.init_host` sorts by difficulty. Add yours to the list for the length of that call (section 5), and their groups to `EnemyGroupSettings`.
+
+## 7. Sounds made from the game's
+
+`timpani_master` (`#0e1c043ca11ea790` in the boot bundle `9e13b2414b41b842`, 570 KB) is the game's one list of sounds. A mod can ship a changed copy with more events in it. Only one mod's copy is used, but the Launcher puts the clips that other mods replace (`clips`) into that one. An event plays only while the bank of its clips is loaded.
+
+The file is little-endian words: a magic number, then the offsets of 7 parts.
+
+- The third part has the sounds: a count, that many offsets from the start of the part, then the records. A record starts with its kind and a hash of its own. Kind 0 is a clip, 72 bytes: the clip's id at 16, volume from and to at 24 and 28, pitch from and to at 32 and 36 (1.0 is the clip as recorded, 2.0 an octave up), distance at 48. Kind 1 picks at random: a count at 8, then number and weight of each from 24. Kind 2 is silence. Kind 3 picks by a parameter: a count at 8, the numbers at 12, 20 and so on. Kind 4 is a loop, with the numbers of its start, loop and end at 8, 12 and 16, or -1.
+- The fourth part has the events: a count, then a hash and an offset for each, sorted by hash. The hash is the upper half of the 64-bit hash of the name. An event has a count at 12, then offsets of its entries. An entry is a type (0 plays, 1 and 2 stop), a delay in seconds and the number of a sound.
+- Sounds go by number, so new ones go at the end. The stop entry of a new event has to name the new copy of the loop.
+
+A unit's flow names an event by its full 64-bit hash, so a copy of a unit can be pointed at new events in place. `TimpaniWorld.has_event(world, name)` tells whether an event is there.
