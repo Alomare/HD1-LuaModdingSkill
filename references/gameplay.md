@@ -96,6 +96,8 @@ Checked in game with small versions of the three bosses in Freedom Reloaded, on 
 **Packages.** The game loads one enemy package a mission. The bosses are in `resource_packages/race_<enemy>_boss`. Load it in a hook on `GeneratedLevel.load_resources`, hold `has_loaded_resources` until it is online, and unload it in `release_enemy_package`. It took 0.3 s.
 
 **Waves.** An alarm buys waves by cost from `EncounterSettings[enemy]`, which `EncounterManager.init_host` sorts by difficulty. Add yours to the list for the length of that call (section 5), and their groups to `EnemyGroupSettings`.
+- **Some damage is in the model, not the settings.** A unit's flow can call `FlowCallbacks.do_damage` with a power of its own: the Hive Lord deals 2000 and 4000 to who stands where it comes up. The number is a float in the flow data at the end of the `.unit`, and can be replaced in place. To find who dealt a hit, wrap `command_master` of the `health` component and log `power`, `damage_type` and `attacker_unit` of `do_damage`: a hit without a `damage_type` that no setting explains comes from a flow.
+- A boss's `melee_info` may hold an `explosive_info`, which wins over `power` and `radius`. Take it out when the blow should be a plain one.
 
 ## 7. Sounds made from the game's
 
