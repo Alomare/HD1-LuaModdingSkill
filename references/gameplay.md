@@ -99,6 +99,24 @@ Checked in game with small versions of the three bosses in Freedom Reloaded, on 
 - **Some damage is in the model, not the settings.** A unit's flow can call `FlowCallbacks.do_damage` with a power of its own: the Hive Lord deals 2000 and 4000 to who stands where it comes up. The number is a float in the flow data at the end of the `.unit`, and can be replaced in place. To find who dealt a hit, wrap `command_master` of the `health` component and log `power`, `damage_type` and `attacker_unit` of `do_damage`: a hit without a `damage_type` that no setting explains comes from a flow.
 - A boss's `melee_info` may hold an `explosive_info`, which wins over `power` and `radius`. Take it out when the blow should be a plain one.
 
+**A shrunken boss isn't a new enemy.** Seen from the camera of the game, a boss at half the size reads as a boss far away. Build the smaller one from the pieces of the boss: fewer plates, no small limbs, a larger head, the same bones, so every clip still plays. Keep the proportions believable (a body as wide as the mouth) and mix states of the boss with states of your own.
+
+- `Unit.set_local_scale` after the spawn leaves the hit boxes, so the two sizes can differ on purpose: spawn with a larger pose where the model became wider than the hit box, then set the size of the picture. The Hive Lord has one column around the root as a hit box, and none while underground.
+- `turn_speed` is the part of a turn that is left after a second: 0.01 is fast, 1 doesn't turn. `EnemyUtility.walk_towards_target(unit, context, dt, component, 0)` steers toward the target.
+
+**Armor by side.** `damage_zones` of the settings is a list of up to 8 sides: `{ dir = 0, size = 90, event = "damage_front", armor_min =, armor_max = }`, in degrees, 0 at the front. The angle is the place that was hit, seen from the root of the unit. A side without armor of its own takes the one of `health_info`. The armor goes from `armor_min` for a straight hit to `armor_max` for a flat one, and is taken off the power of the shot, less 15 with `armorpiercing`. A Tank has 1000 to 1500 and 45 at the back: rifles have 60 to 120 of power, a railgun 300, anti-tank weapons 2800 or more.
+
+**A pool of acid.** `gameobjects/gameobject_toxic_area` hurts who stands in it, on every machine, but shows little. `SpawnAreaEffectComponent` has `field_active` and `time_until_end` for a picture on it: `rendering.md` section 10.
+
+**Encyclopedia.** Entries are tables in `EncyclopediaSettings.information`: groups (`enc_bug` and so on) with `entries` of `name`, `description`, `image`, `image_size = { 256, 360 }`, `layout = "vertical"`, `unlock_key` and four `attributes`. Pictures are 384 by 540. The game marks an enemy as met by `enemy_info.enemy_name`, in the save of the player.
+
+- Leave `enemy_name` out of the settings of a new enemy, or meeting it unlocks the entry of another.
+- Keep what was met in the data of the mod, and answer for the entries of the mod in hooks on `MenuScreenEncyclopedia.is_unlocked` (known, new) and `mark_viewed`. A key of the mod in the save of the game would stay there after the mod is gone.
+- Add the entries in a hook on `on_enter`, once, found by a field of the mod.
+- A picture of the mod works from a material in the boot bundle, listed with `obsidian.ui.list_with(material, "menu/menu")`. The shader of the pictures of the game (`0xe126fc82`, always loaded) draws the lines of a screen over them. The material takes the picture in channel `0x3aa8b87e` and the lines in `0x7c543e59`, a texture to ship too, with the numbers `0x4d392d3e` = 1.5, `0x79956613` = (0, 1.13) and `0xa6b35223` = (0, -0.05).
+- About 300 characters of description fit without scrolling.
+- `obsidian.save_data` holds strings, numbers and booleans, no tables: use one key for each enemy.
+
 ## 7. Sounds made from the game's
 
 `timpani_master` (`#0e1c043ca11ea790` in the boot bundle `9e13b2414b41b842`, 570 KB) is the game's one list of sounds. A mod can ship a changed copy with more events in it. Only one mod's copy is used, but the Launcher puts the clips that other mods replace (`clips`) into that one. An event plays only while the bank of its clips is loaded.

@@ -13,6 +13,8 @@ What a mod can change in how HELLDIVERS (2015) draws a frame, from the work on E
 7. Adding a step to the item shaders
 8. Particles in another color
 9. Particles in another size
+10. A picture painted on the ground
+11. Material files
 
 ## 1. Live values, no files
 
@@ -130,3 +132,14 @@ The file is little-endian words. Each layer starts with 8 of them, the second al
 | 13 | 5 words, a count, then a place and a direction for each: places on a model |
 
 A channel of type 1 is a size when the drawing part has a curve for it: `3, channel, age channel, lifetime channel, 16`. Gravity is `3, speed channel, x, y, z` after the starting values. Multiply the sizes, places, speeds and gravity by one number, and the effect looks the same from closer, with the same timing. This reads 429 of the 461 effects of the game in full. The rest are mostly flamethrowers (type 15).
+
+## 10. A picture painted on the ground
+
+A decal of the game follows the terrain. `gameobjects/gameobject_hellpod_shadowdecal` is a box unit, 2.6 m wide, that paints what is inside it from above, with the material slot `m_decalprojector`. The burn mark of a hellpod uses the same box with a material that has colors and an `alpha` variable.
+
+- Ship a copy of the unit under a new name (the hash of the old name is near the end of the file, once) with a copy of the burn mark material that names a texture of the mod. Spawn it, scale it, fade it with `Material.set_scalar(material, "alpha", v)`.
+- Colors come out much brighter in the sun than in the file. Freedom Reloaded paints acid at about half of the wanted tone.
+
+## 11. Material files
+
+Little-endian words: version 10, a count of materials, then for each: the slot (upper half of the 64-bit hash of its name), the shader, two zeros, a count of textures and for each a channel and a 64-bit name, a count of options with two words each, a count of variables with four words each (type 0 to 3 for one to four numbers, 0, the name, the offset), then the size of the block of numbers and the block.
