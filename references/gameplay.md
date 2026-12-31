@@ -11,6 +11,7 @@ Gameplay rules that camera mods and balance mods run into. The facts come from t
 5. A change for one call only
 6. An enemy of your own
 7. Sounds made from the game's
+8. Factors on a Helldiver: damage, slows, healing, reloads, grenades
 
 ## 1. The camera frustum is gameplay
 
@@ -127,3 +128,27 @@ The file is little-endian words: a magic number, then the offsets of 7 parts.
 - Sounds go by number, so new ones go at the end. The stop entry of a new event has to name the new copy of the loop.
 
 A unit's flow names an event by its full 64-bit hash, so a copy of a unit can be pointed at new events in place. `TimpaniWorld.has_event(world, name)` tells whether an event is there.
+
+## 8. Factors on a Helldiver: damage, slows, healing, reloads, grenades
+
+What passives, perks and balance mods change most. Obsidian API 1.64.0 has a call for each, and the factors of all mods count together, so prefer the call to writing the value. A value on the body (`velocity_scale`, `hitpoints_decay`) holds the number of one writer, and the last one wins.
+
+| To change | Call | Where the game does it |
+|---|---|---|
+| Movement | `api.player.scale_speed(fn)` | `MoverComponent.update_masters` reads `velocity_scale` |
+| Damage taken | `api.player.scale_damage(fn(unit, hit))` | the health command `do_damage` |
+| Damage dealt | `api.combat.scale_hits(fn)` | `multiplayer.md`, "Who decides what a hit costs" |
+| Slows | `api.player.scale_slow(fn(unit, element))` | the slow function of `StatusSettings`, `template.amount` |
+| Healing each second | `api.player.add_regen(fn)` | `HealthComponent.update_masters`, `hitpoints_decay` (below 0 it heals) |
+| Patrol alarm range | `api.player.scale_detection(fn)` | the range given to `EnemyUtility.check_alert` (section 4) |
+| Reload time | `api.gear.scale_reload(fn(unit, slot, weapon))` | the weapon command `reload` |
+| Weapon change | `api.gear.scale_swap(fn)` | the inventory command `wield`, `switch_weapon_time` |
+| Cooldowns | `api.stratagems.scale_cooldown(fn)` | the inventory command `throw_stratagem`, `stratagem_cooldown_multiplier` |
+| A shield for some seconds | `api.player.bubble(points, seconds, unit)` | the shield commands `set_shield_info`, `set_shieldpoints`, `set_shield_activated` |
+
+- **What a hit is.** `scale_damage` tells the function who is behind the hit, its kind (`melee`, `explosion`, `flame`, `status`, nil for bullets, beams and arcs) and its element. The tick of a burn or a poison queues `do_damage` with no word on what it is, so the API writes the element on it while the status function runs.
+- **Reload lengths are shared.** Weapons with magazines read `reload_duration` and `reload_duration_fast` from `weapon_info`, one table for every weapon of that kind. Give the command a view of the table with other lengths and put the table back after the call. A beam weapon keeps `reload_duration` in its state instead.
+- **A reload throws the rounds left away** as it starts: compare `state.rounds` before and after the command to know how many.
+- **Grenades stop at 2.** Supply boxes and the loadout fill up to 2, `InventoryComponent.has_full_ammo(state)` (no self) compares with 2, and the HUD has two icons (`Hud.draw_inventory`, placed by `equipment_info.grenade_icon`; a third column doesn't fit the panel, so shrink all of them). More of them takes a change in all three places. `num_grenades` is a protected key (`engine.md` section 10).
+- **Not everything is known everywhere.** Crawling and aiming aren't sent to other machines as such. A factor every machine has to answer the same needs that state shared (`api.lobby.share`), as well as what the player wears.
+- Ask what a player wears when the function runs, and keep a cached answer per unit: speed and healing are asked every frame.

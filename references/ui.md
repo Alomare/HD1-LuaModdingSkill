@@ -62,6 +62,14 @@ Game HUD images a kit can draw in a mission: `basicbox_01` (the dark gradient bo
 
 - `World.create_world_gui(world, Matrix4x4.identity(), 1, 1, "immediate", "material", <a material from the mod>)` makes a gui in the 3D world. Draw with `Gui.bitmap_3d_uv`, with the camera rotation as the transform so the quad faces the camera. The quad lies in the x and z of the transform. Nothing goes over the network.
 - A plain unit can be a visual: `World.spawn_unit` with a unit from a loaded package, scaled with `Unit.set_local_scale` (`api.world.prop`). Helldivers Arcade shows XP as the faction research samples this way. A unit from a package that isn't loaded stops the game.
+- A picture flat on the ground, such as a blast radius: `api.world.ground(material, picture, pos, radius, opts)` (Obsidian API 1.64.0), called every frame it should show. It is the same gui with the transform turned -90 degrees about x, since a picture lies in the x and z of its transform. It is flat and draws over what stands on it. For a picture that follows the terrain, use a decal (`rendering.md` section 10).
+
+### The radar
+
+- `Hud.draw_map` draws the radar of one player. `Hud.draw_pinged_map_entities` draws a list of what the last pulse found, with the icon as an argument, and takes the faded ones out of the list. To draw one entry differently, pass the original a list of that one entry and a gui whose `image` draws something else, then put the entries left back in the list.
+- The entries hold a position and not the unit. The enemy is the one nearest to it, found when the pulse gets there.
+- The map lies at 45 degrees. An angle in the world needs `math.pi * 0.25` added before `gui:rotated_image`, as the HUD does for the arrow of a player.
+- Samples show while any `uav_drone` entity has `reveal_research_samples` in its state. Answering one more drone to `draw_map` alone shows them to one player.
 
 ## 6. Text and input
 

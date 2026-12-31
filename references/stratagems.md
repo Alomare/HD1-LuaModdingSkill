@@ -78,6 +78,7 @@ Network widths that limit designs: slot index `uint4` (15 entries), id `uint7` (
 ## 6. Cooldowns
 
 - `throw_stratagem` sets `cooldown_timer = cooldown_time * multiplier` when the flare is thrown; `InventoryComponent.update_masters` counts it down. Cancelling a flare resets it to 0.
+- A shorter or longer cooldown for some stratagems of a player: `api.stratagems.scale_cooldown(fn)` (Obsidian API 1.64.0), asked as the flare is thrown.
 - `cooldown_timer` is a protected key. Set it with the inventory command `set_stratagem_info { id, cooldown_timer }` then `broadcast_stratagem_cooldown`, the way `api.stratagems.reset_cooldowns` does.
 - Cooldowns are per player; the game has no squad cooldown. A shared one (`share_cooldown`) watches the entry of every player: a remote entry jumping from ready to a long time is a throw, and local players behind the squad are set to the time of the squad. A gap of a few seconds before re-setting stops two machines echoing each other.
 - Joining mid-mission: a new entry should take the longest remaining time in the squad at once, separately from throw detection.
