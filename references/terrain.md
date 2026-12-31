@@ -58,11 +58,15 @@ Units of the game can be placed in own levels at any scale and with uneven scale
 - The park has a library of its own (`9c5478e6b25037de`, slot `m_parkgrass`).
 - A texture laid straight over a dune or a hill repeats every cell and shows it. Push the texture coordinates aside by a smooth field inside the piece, down to nothing at the border, and keep the stretch under one half.
 - A cliff made of the rocks of the game needs nearly all of the face covered (97%), with rocks rather than with a bare face behind a few of them. Rocks that hang on a bare face look glued on.
+- Rocks on a cliff should stand on the ground at its foot, or on one another. A boulder that narrows at both ends and is sunk half into the slope looks like a pod hanging in the air (`Site.column` in `formations.py`).
+- Lava: the material library `f7f2c3466fa2fe87` has `m_lava` (lakes), `m_lava_scrolling` (rivers) and `m_lava_fog`. Give the vertices white and one repeat to 8 m. The slot of the same name in `19da300c17d3bcf0` is twice as bright and looks yellow beside the lakes of the game. Both are in the bundles of every faction of the lava planets.
 - Leaf crowns are drawn from above only. From below they need a second crown upside down.
 
 ## 6. Enemies and height
 
 The game has no navigation mesh. Enemies walk straight at a target, with short rays for walls. Over height differences they stop at the foot of a cliff, so a mod that adds cliffs has to send them round by the ramps (`src/walkers.lua`). Spawners and drops take the height of the ground from a ray, which has to start above the highest ground.
+
+Burning ground of the game sends a status to whoever steps in: `EntityAux.queue_command_master(unit, "status", "add_status", "regular_burn")`, after `EntityAux.has_component_master(unit, "status")`. `StatusComponent.is_status_enabled(unit, "burn")` tells whether it burns already. The `god` effect of the Obsidian API makes players immune to statuses, so switch it off to test one.
 
 ## 7. The camera and height
 
@@ -72,5 +76,6 @@ The camera stands about 15 m over the player and 7 m to the south, looking down 
 
 - 65,536 units in a world. A planet map uses 3,000 to 5,000, and more on large ones.
 - A unit whose material library is not in the bundles of the current planet type ends the game at loading.
+- Shading environments: every environment of a planet has the settings `dawn`, `day`, `dusk` and `night`, and only those of forests have `swamp_dawn` to `swamp_night`, which the game turns on while Helldivers stand in a swamp. A setting the current environment lacks makes `ShadingEnvironment.blend` read past its table and ends the game (`helldivers.exe+0x239ad`), even at weight 0. Forest pieces on another planet need `ViewportProxy.set_shading_environment_setting` hooked to drop those names.
 - Several maps differ from the rest of the planet types: test the smallest and the largest map of each one.
 - A resource that a mod adds goes into the bundle of each faction (`env_<planet>/bugs`, `cyborgs`, `illuminates`).
