@@ -26,6 +26,9 @@ Learned with Freedom Reloaded, which adds two tabs to the Armory and redraws the
 - A name that is in none of the listed materials can end the game past any `pcall`.
 - Only materials given to `set_clippable_materials` are cut by a clip region. Add yours to that list, or cut the picture by its `uv`.
 - `selectionbox_outline_01` is a filled picture with a bright edge. Draw it behind the tile, or it covers what is on it. `selectionbox_01` is made to lie under words and icons.
+- `listbox_01` is the box the game has behind the rows of lists and most tiles. The Armory draws it at full strength or with an alpha of 120. A rectangle in a color of your choice next to it looks foreign.
+- Positions are rounded to whole pixels, so rows that touch, or lie 2 units apart, get dark lines of uneven thickness between them. Draw one box behind the whole list and only the selection per row, or leave gaps of 4 units and more.
+- To change one call of the game for a while, such as `draw_texture`, pass the arguments on with `...`. The game calls it with 3 arguments in places, and a `nil` in place of a missing one stops the draw with an error.
 - The blink comes from the parent: `self.parent.selection_blink` and `selection_outline_blink`. Use both as the game does: `Color(200 - 80 * blink, ...)` and `Color(255 - 120 * outline_blink, ...)`.
 - The Loadout screen has two selection styles. The loadout buttons and the stratagem icons get the pulsing outline, everything else (weapons, perks, rows of a list, Confirm) gets the pulsing tint of `selectionbox_01`. Under the mouse it is `selectionbox_mouseover_01` with an alpha of `100 - 40 * blink`.
 - The icons of that screen are not one color: weapons are a flat 198 grey, helmets, armor and capes are 255 white, sidearms and perks of the DLC lie between 206 and 255. Side by side the difference shows. Tint the lighter ones by 198 divided by the brightness of the picture.
@@ -38,6 +41,7 @@ Learned with Freedom Reloaded, which adds two tabs to the Armory and redraws the
 - The Armory opens on the first tab of the list. A tab at index 1 is what every player sees first, so it has to be quick to open and safe to fail.
 - Run the drawing and the input in `pcall`. After an error leave the tab empty with Back working, and stop adding it after a few failures.
 - `on_exit(to)` followed by `on_enter` also happens when the open tab is clicked again. Keep the preview in that case.
+- The list screens of the game scroll by `scroll_index` only with the mouse. On a controller the chosen row decides what is in view, so anything that hides rows outside the view has to go by that.
 - `params.user_pad_number` says whose Armory it is. With a second player on the computer it is not the main one.
 - The Armory writes the save when it closes only if the look or the research samples changed. For anything else call `SaveDataHelper:user_save(user_id)`.
 - Two tabs can share one class body: copy the methods of the first class to the second, and keep what is particular to each in a few functions.
@@ -77,6 +81,7 @@ MenuScreenLoadout.setup_loadout(screen, 1)
 - Weapons are drawn 128 x 56 and perks 232 x 60. Stratagems are square and fill their picture.
 - The drawing inside an icon is off its middle: by a tenth of the width for the pistol and several shotguns. Centre by the drawing: find the box of the pixels with alpha in the texture, once, offline, and move the picture by the difference. Freedom Reloaded has a script that writes the table (`tools/build_icon_boxes.py`).
 - Perks that stand for a sidearm have an icon that fills more of its picture than a weapon icon. At 65 percent they match the pistol.
+- An icon from an SVG: render it at 512, keep only the alpha, crop it to the drawing, fit it in 128 x 128 and fill it with 198 grey. Look at it at 28 to 34 pixels before the game does: shapes with several small parts turn to dots, two or three large ones read. Keep the author and the license of the icon in a file that ships with the mod.
 - `hud/hud` and `menu/menu` are material files with one record per icon: the first 32 bits are the upper half of the murmur64 of its name, and words 6 and 7 the hash of its texture.
 
 ## 6. Checking the result
@@ -84,6 +89,7 @@ MenuScreenLoadout.setup_loadout(screen, 1)
 - Keep the layout in one table and test it offline: no tile over another, all inside the panel, every tile reached with the arrows.
 - Compare a screenshot with one of the game taken at the same UI scale.
 - A screenshot can catch a frame before the gui is drawn: the ship without a menu, or half of one. Take it again before looking for a bug.
+- To make room for words under the model of a `PreviewWindow`, shrink the picture towards the top with the camera. With `share` the part of the height that stays and `half = math.tan(fov / 2)`: set the field of view to `2 * math.atan(half / share)`, and move the camera down by `(1 - share) / share * half` times the distance to the model. It works for every angle and zoom.
 - For a full body in a preview use a stance with the weapon held low. Aimed at the camera, a rifle hides the chest and leaves the frame.
 
 ## 7. A window and a prompt on the ship
@@ -114,7 +120,7 @@ Checked in a tab of the Armory.
 
 - Backspace has to take a whole UTF-8 character: `text:gsub("[^\128-\191][\128-\191]*$", "")`.
 - Leave out control characters and `|`, which starts a format code in the text of the game.
-- The game has no keyboard on the screen, so a controller alone can't type. Let its buttons end the typing.
+- The game has no keyboard on the screen, so a controller alone can't type. `api.ui.keyboard` of the Obsidian API (after 1.65.0) draws one and takes the buttons of the controller. Without it, let the buttons end the typing.
 
 **Clipboard.** `Application.set_clipboard_text(text)` and `Application.clipboard_text()` work in the retail game. Wrap both in `pcall`: the clipboard may hold a picture or be in use.
 
