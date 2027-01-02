@@ -153,3 +153,14 @@ What passives, perks and balance mods change most. Obsidian API 1.64.0 has a cal
 - **Not everything is known everywhere.** Crawling and aiming aren't sent to other machines as such. A factor every machine has to answer the same needs that state shared (`api.lobby.share`), as well as what the player wears.
 - Ask what a player wears when the function runs, and keep a cached answer per unit: speed and healing are asked every frame.
 - **Mines of a field are paused** until somebody walks into it (`MineComponent.groups`). Paused entities are in no list of `get_slave_entities`; find them in `entity_manager.paused_contexts.mine[unit].slave_context`, on the machine that runs them.
+
+## 9. Models of weapons: keep what moves apart
+
+Every weapon of the game has its moving parts (magazine, bolt, slide, pump, cover, drum) as meshes of their own on nodes of their own, with the origin at the root of the weapon. The game itself hardly moves them, but a first person view, a reload animation or a photo pose does.
+
+- Build a custom weapon from a base with the same moving parts, and put each part in the slot the base has for it: the magazine in the magazine mesh, the slide or cocking handle in the slide mesh. Everything else goes in the frame.
+- Never leave the grip in the magazine mesh: the grip would leave with the magazine. The magazine reaches up inside the grip, so the well is not empty while it slides out.
+- **The order of the meshes in an exported `.glb` is not the order of the nodes.** On the standard pistol it is magazine, frame, slide, for the nodes 6, 5, 4. Compare the bounds of each mesh before you replace it.
+- A node keeps the local position a script gives it (`Unit.set_local_position`), so a part put back at its rest pose needs no other cleanup. Parts can hang under other parts: the drum of the revolver is under its barrel.
+- Say how first person holds it with the `first_person` table of `api.weapons.define` (Obsidian API keeps it; the README of Eyes of Liberty has the format). Without one, the weapon is held as its base.
+- The sight of the Laser sight perk is a unit of its own, linked to the node `j_attach1` of the weapon in hand. Support weapons are skipped and weapons without the node are ignored, so the sight stays on the gun on the back, or in the air where it was.
